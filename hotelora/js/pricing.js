@@ -1,5 +1,5 @@
 function isWeekend(dateStr) {
-  var d = new Date(dateStr + 'T00:00:00');
+  var d = new Date(`${dateStr}T00:00:00`);
   var day = d.getDay();
   return day === 5 || day === 6;
 }
@@ -13,8 +13,8 @@ function calculatePriceBreakdown(roomId, checkIn, checkOut, numberOfRooms, adult
   var numChildren = parseInt(children, 10) || 0;
   var totalGuests = numAdults + numChildren;
 
-  var current = new Date(checkIn + 'T00:00:00');
-  var end = new Date(checkOut + 'T00:00:00');
+  var current = new Date(`${checkIn}T00:00:00`);
+  var end = new Date(`${checkOut}T00:00:00`);
   var nights = 0;
   var oneRoomTotal = 0;
 

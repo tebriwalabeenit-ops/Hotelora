@@ -88,7 +88,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (list.length === 0) {
-      roomsContainer.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 50px; background: #fff; border-radius: 8px;"><h3>No rooms match your filter</h3><button type="button" class="btn btn-outline" id="btn-reset-filters" style="margin-top: 12px;">Reset Filters</button></div>';
+      roomsContainer.innerHTML = `
+        <div style="grid-column: 1 / -1; text-align: center; padding: 50px; background: #fff; border-radius: 8px;">
+          <h3>No rooms match your filter</h3>
+          <button type="button" class="btn btn-outline" id="btn-reset-filters" style="margin-top: 12px;">Reset Filters</button>
+        </div>
+      `;
       document.getElementById('btn-reset-filters').addEventListener('click', function () {
         categoryFilter.value = 'all';
         bedTypeFilter.value = 'all';
@@ -105,7 +110,7 @@ document.addEventListener('DOMContentLoaded', function () {
     for (var i = 0; i < list.length; i++) {
       var room = list[i];
       var badgeClass = 'badge-available';
-      var badgeText = room.inventory + ' Available';
+      var badgeText = `${room.inventory} Available`;
       var canBook = true;
 
       if (activeCheckIn && activeCheckOut) {
@@ -115,46 +120,48 @@ document.addEventListener('DOMContentLoaded', function () {
           badgeText = 'Sold Out';
           canBook = false;
         } else {
-          badgeText = avail.remainingRooms + ' Available';
+          badgeText = `${avail.remainingRooms} Available`;
         }
       }
 
       var checked = hasCompareId(room.id);
-      var bookUrl = 'booking.html?roomId=' + room.id + '&adults=' + activeAdults + '&children=' + activeChildren + '&rooms=' + activeRooms;
+      var bookUrl = `booking.html?roomId=${room.id}&adults=${activeAdults}&children=${activeChildren}&rooms=${activeRooms}`;
       if (activeCheckIn && activeCheckOut) {
-        bookUrl += '&checkIn=' + activeCheckIn + '&checkOut=' + activeCheckOut;
+        bookUrl += `&checkIn=${activeCheckIn}&checkOut=${activeCheckOut}`;
       }
 
       var amenitiesHtml = '';
       for (var j = 0; j < room.amenities.length && j < 4; j++) {
-        amenitiesHtml += '<span class="amenity-chip">' + escapeHtml(room.amenities[j]) + '</span>';
+        amenitiesHtml += `<span class="amenity-chip">${escapeHtml(room.amenities[j])}</span>`;
       }
 
-      html += '<article class="room-card ' + (checked ? 'is-selected-for-compare' : '') + '">';
-      html += '  <div class="room-card-image-wrap">';
-      html += '    <img src="' + room.image + '" alt="' + escapeHtml(room.name) + '" class="room-card-image" />';
-      html += '    <div class="room-card-badges"><span class="badge ' + badgeClass + '">' + badgeText + '</span></div>';
-      html += '    <div class="room-price-tag">From <strong>$' + room.price + '</strong> / night</div>';
-      html += '  </div>';
-      html += '  <div class="room-card-body">';
-      html += '    <span class="room-card-category">' + escapeHtml(room.category) + '</span>';
-      html += '    <h3 class="room-card-title">' + escapeHtml(room.name) + '</h3>';
-      html += '    <p class="room-card-desc">' + escapeHtml(room.description) + '</p>';
-      html += '    <div class="room-amenities-tags">' + amenitiesHtml + '</div>';
-      html += '    <div class="room-card-specs">';
-      html += '      <span class="room-spec-item">' + escapeHtml(room.size) + '</span>';
-      html += '      <span class="room-spec-item">Max ' + room.occupancy.maxGuests + ' Guests</span>';
-      html += '      <span class="room-spec-item">' + escapeHtml(room.bedType) + '</span>';
-      html += '    </div>';
-      html += '    <label class="room-compare-checkbox-label">';
-      html += '      <input type="checkbox" class="compare-checkbox" data-room-id="' + room.id + '"' + (checked ? ' checked' : '') + ' />';
-      html += '      <span>Add to Compare (up to 3)</span>';
-      html += '    </label>';
-      html += '    <div class="room-card-actions" style="margin-top: 16px;">';
-      html += '      <a href="' + bookUrl + '" class="btn btn-primary">' + (canBook ? 'Book Now' : 'Check Dates') + '</a>';
-      html += '    </div>';
-      html += '  </div>';
-      html += '</article>';
+      html += `
+        <article class="room-card ${checked ? 'is-selected-for-compare' : ''}">
+          <div class="room-card-image-wrap">
+            <img src="${room.image}" alt="${escapeHtml(room.name)}" class="room-card-image" />
+            <div class="room-card-badges"><span class="badge ${badgeClass}">${badgeText}</span></div>
+            <div class="room-price-tag">From <strong>$${room.price}</strong> / night</div>
+          </div>
+          <div class="room-card-body">
+            <span class="room-card-category">${escapeHtml(room.category)}</span>
+            <h3 class="room-card-title">${escapeHtml(room.name)}</h3>
+            <p class="room-card-desc">${escapeHtml(room.description)}</p>
+            <div class="room-amenities-tags">${amenitiesHtml}</div>
+            <div class="room-card-specs">
+              <span class="room-spec-item">${escapeHtml(room.size)}</span>
+              <span class="room-spec-item">Max ${room.occupancy.maxGuests} Guests</span>
+              <span class="room-spec-item">${escapeHtml(room.bedType)}</span>
+            </div>
+            <label class="room-compare-checkbox-label">
+              <input type="checkbox" class="compare-checkbox" data-room-id="${room.id}" ${checked ? 'checked' : ''} />
+              <span>Add to Compare (up to 3)</span>
+            </label>
+            <div class="room-card-actions" style="margin-top: 16px;">
+              <a href="${bookUrl}" class="btn btn-primary">${canBook ? 'Book Now' : 'Check Dates'}</a>
+            </div>
+          </div>
+        </article>
+      `;
     }
 
     roomsContainer.innerHTML = html;
@@ -180,7 +187,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function updateDock() {
-    dockCounter.textContent = compareIds.length + '/3';
+    dockCounter.textContent = `${compareIds.length}/3`;
     if (compareIds.length > 0) {
       comparisonDock.classList.add('active');
     } else {
@@ -189,7 +196,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (compareIds.length >= 2) {
       dockCompareBtn.disabled = false;
-      dockCompareBtn.textContent = 'Compare ' + compareIds.length + ' Rooms';
+      dockCompareBtn.textContent = `Compare ${compareIds.length} Rooms`;
     } else {
       dockCompareBtn.disabled = true;
       dockCompareBtn.textContent = 'Select at least 2 rooms';
@@ -214,38 +221,39 @@ document.addEventListener('DOMContentLoaded', function () {
         if (r) rooms.push(r);
       }
 
-      var html = '<table class="comparison-table"><thead><tr><th>Feature</th>';
+      var headers = '';
+      var sizeCells = '';
+      var guestCells = '';
+      var bedCells = '';
+      var weekendCells = '';
+      var breakfastCells = '';
+      var balconyCells = '';
+
       for (var i = 0; i < rooms.length; i++) {
-        html += '<th>' + escapeHtml(rooms[i].name) + ' ($' + rooms[i].price + ')</th>';
+        headers += `<th>${escapeHtml(rooms[i].name)} ($${rooms[i].price})</th>`;
+        sizeCells += `<td>${escapeHtml(rooms[i].size)}</td>`;
+        guestCells += `<td>${rooms[i].occupancy.maxGuests} Guests</td>`;
+        bedCells += `<td>${escapeHtml(rooms[i].bedType)}</td>`;
+        weekendCells += `<td>$${rooms[i].weekendPrice}</td>`;
+        breakfastCells += `<td>${rooms[i].breakfastIncluded ? 'Included' : 'Optional'}</td>`;
+        balconyCells += `<td>${rooms[i].balcony ? 'Yes' : 'No'}</td>`;
       }
-      html += '</tr></thead><tbody>';
 
-      html += '<tr><th>Size</th>';
-      for (var i = 0; i < rooms.length; i++) html += '<td>' + escapeHtml(rooms[i].size) + '</td>';
-      html += '</tr>';
-
-      html += '<tr><th>Max Guests</th>';
-      for (var i = 0; i < rooms.length; i++) html += '<td>' + rooms[i].occupancy.maxGuests + ' Guests</td>';
-      html += '</tr>';
-
-      html += '<tr><th>Bed Type</th>';
-      for (var i = 0; i < rooms.length; i++) html += '<td>' + escapeHtml(rooms[i].bedType) + '</td>';
-      html += '</tr>';
-
-      html += '<tr><th>Weekend Rate</th>';
-      for (var i = 0; i < rooms.length; i++) html += '<td>$' + rooms[i].weekendPrice + '</td>';
-      html += '</tr>';
-
-      html += '<tr><th>Breakfast</th>';
-      for (var i = 0; i < rooms.length; i++) html += '<td>' + (rooms[i].breakfastIncluded ? 'Included' : 'Optional') + '</td>';
-      html += '</tr>';
-
-      html += '<tr><th>Balcony</th>';
-      for (var i = 0; i < rooms.length; i++) html += '<td>' + (rooms[i].balcony ? 'Yes' : 'No') + '</td>';
-      html += '</tr>';
-
-      html += '</tbody></table>';
-      comparisonTableBody.innerHTML = html;
+      comparisonTableBody.innerHTML = `
+        <table class="comparison-table">
+          <thead>
+            <tr><th>Feature</th>${headers}</tr>
+          </thead>
+          <tbody>
+            <tr><th>Size</th>${sizeCells}</tr>
+            <tr><th>Max Guests</th>${guestCells}</tr>
+            <tr><th>Bed Type</th>${bedCells}</tr>
+            <tr><th>Weekend Rate</th>${weekendCells}</tr>
+            <tr><th>Breakfast</th>${breakfastCells}</tr>
+            <tr><th>Balcony</th>${balconyCells}</tr>
+          </tbody>
+        </table>
+      `;
       comparisonModal.classList.add('active');
     });
   }

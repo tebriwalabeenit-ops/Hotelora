@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
       }
 
-      window.location.href = 'rooms.html?checkIn=' + checkIn + '&checkOut=' + checkOut + '&adults=' + adults + '&children=' + children + '&rooms=' + rooms;
+      window.location.href = `rooms.html?checkIn=${checkIn}&checkOut=${checkOut}&adults=${adults}&children=${children}&rooms=${rooms}`;
     });
   }
 
@@ -65,26 +65,28 @@ document.addEventListener('DOMContentLoaded', function () {
       var badgeClass = avail.available ? 'badge-available' : 'badge-full';
       var badgeText = avail.available ? 'Available' : 'Sold Out';
 
-      html += '<article class="room-card">';
-      html += '  <div class="room-card-image-wrap">';
-      html += '    <img src="' + room.image + '" alt="' + escapeHtml(room.name) + '" class="room-card-image" />';
-      html += '    <div class="room-card-badges"><span class="badge ' + badgeClass + '">' + badgeText + '</span></div>';
-      html += '    <div class="room-price-tag">From <strong>$' + room.price + '</strong> / night</div>';
-      html += '  </div>';
-      html += '  <div class="room-card-body">';
-      html += '    <span class="room-card-category">' + escapeHtml(room.category) + '</span>';
-      html += '    <h3 class="room-card-title">' + escapeHtml(room.name) + '</h3>';
-      html += '    <p class="room-card-desc">' + escapeHtml(room.description) + '</p>';
-      html += '    <div class="room-card-specs">';
-      html += '      <span class="room-spec-item">' + escapeHtml(room.size) + '</span>';
-      html += '      <span class="room-spec-item">Up to ' + room.occupancy.maxGuests + ' Guests</span>';
-      html += '      <span class="room-spec-item">' + escapeHtml(room.bedType) + '</span>';
-      html += '    </div>';
-      html += '    <div class="room-card-actions">';
-      html += '      <a href="booking.html?roomId=' + room.id + '" class="btn btn-primary">Book Now</a>';
-      html += '    </div>';
-      html += '  </div>';
-      html += '</article>';
+      html += `
+        <article class="room-card">
+          <div class="room-card-image-wrap">
+            <img src="${room.image}" alt="${escapeHtml(room.name)}" class="room-card-image" />
+            <div class="room-card-badges"><span class="badge ${badgeClass}">${badgeText}</span></div>
+            <div class="room-price-tag">From <strong>$${room.price}</strong> / night</div>
+          </div>
+          <div class="room-card-body">
+            <span class="room-card-category">${escapeHtml(room.category)}</span>
+            <h3 class="room-card-title">${escapeHtml(room.name)}</h3>
+            <p class="room-card-desc">${escapeHtml(room.description)}</p>
+            <div class="room-card-specs">
+              <span class="room-spec-item">${escapeHtml(room.size)}</span>
+              <span class="room-spec-item">Up to ${room.occupancy.maxGuests} Guests</span>
+              <span class="room-spec-item">${escapeHtml(room.bedType)}</span>
+            </div>
+            <div class="room-card-actions">
+              <a href="booking.html?roomId=${room.id}" class="btn btn-primary">Book Now</a>
+            </div>
+          </div>
+        </article>
+      `;
     }
 
     featuredBox.innerHTML = html;

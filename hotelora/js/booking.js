@@ -64,18 +64,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
     document.getElementById('summary-thumb').src = room.image;
     document.getElementById('summary-room-name').textContent = room.name;
-    document.getElementById('summary-dates').textContent = formatDisplayDate(state.checkIn) + ' - ' + formatDisplayDate(state.checkOut);
-    document.getElementById('summary-nights').textContent = price.nights + ' Night(s)';
-    document.getElementById('summary-guests').textContent = state.adults + ' Adults, ' + state.children + ' Children';
-    document.getElementById('summary-rooms').textContent = state.numberOfRooms + ' Room(s)';
+    document.getElementById('summary-dates').textContent = `${formatDisplayDate(state.checkIn)} - ${formatDisplayDate(state.checkOut)}`;
+    document.getElementById('summary-nights').textContent = `${price.nights} Night(s)`;
+    document.getElementById('summary-guests').textContent = `${state.adults} Adults, ${state.children} Children`;
+    document.getElementById('summary-rooms').textContent = `${state.numberOfRooms} Room(s)`;
     document.getElementById('sum-subtotal').textContent = formatCurrency(price.roomSubtotal);
-    document.getElementById('sum-taxes').textContent = '+' + formatCurrency(price.taxAmount);
+    document.getElementById('sum-taxes').textContent = `+${formatCurrency(price.taxAmount)}`;
     document.getElementById('sum-total').textContent = formatCurrency(price.finalTotal);
 
     var discRow = document.getElementById('sum-discount-row');
     if (price.discountAmount > 0) {
       discRow.style.display = 'table-row';
-      document.getElementById('sum-discount').textContent = '-' + formatCurrency(price.discountAmount);
+      document.getElementById('sum-discount').textContent = `-${formatCurrency(price.discountAmount)}`;
     } else {
       discRow.style.display = 'none';
     }
@@ -83,7 +83,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var extraRow = document.getElementById('sum-extraguest-row');
     if (price.extraGuestCharges > 0) {
       extraRow.style.display = 'table-row';
-      document.getElementById('sum-extraguest').textContent = '+' + formatCurrency(price.extraGuestCharges);
+      document.getElementById('sum-extraguest').textContent = `+${formatCurrency(price.extraGuestCharges)}`;
     } else {
       extraRow.style.display = 'none';
     }
@@ -157,14 +157,16 @@ document.addEventListener('DOMContentLoaded', function () {
       var selectedClass = (r.id === state.roomId) ? ' selected' : '';
       var disabledClass = avail.available ? '' : ' disabled';
 
-      html += '<div class="room-select-card' + selectedClass + disabledClass + '" data-room-id="' + r.id + '">';
-      html += '  <img src="' + r.image + '" alt="' + escapeHtml(r.name) + '" class="room-select-thumb" />';
-      html += '  <div class="room-select-details">';
-      html += '    <h4 class="room-select-title">' + escapeHtml(r.name) + '</h4>';
-      html += '    <div class="room-select-meta">' + escapeHtml(r.size) + ' &bull; ' + escapeHtml(r.bedType) + ' &bull; Max ' + r.occupancy.maxGuests + ' Guests</div>';
-      html += '    <div class="room-select-price">$' + r.price + ' <span>/ night</span></div>';
-      html += '  </div>';
-      html += '</div>';
+      html += `
+        <div class="room-select-card${selectedClass}${disabledClass}" data-room-id="${r.id}">
+          <img src="${r.image}" alt="${escapeHtml(r.name)}" class="room-select-thumb" />
+          <div class="room-select-details">
+            <h4 class="room-select-title">${escapeHtml(r.name)}</h4>
+            <div class="room-select-meta">${escapeHtml(r.size)} &bull; ${escapeHtml(r.bedType)} &bull; Max ${r.occupancy.maxGuests} Guests</div>
+            <div class="room-select-price">$${r.price} <span>/ night</span></div>
+          </div>
+        </div>
+      `;
     }
     roomBox.innerHTML = html;
 
@@ -291,15 +293,16 @@ document.addEventListener('DOMContentLoaded', function () {
     var price = calculatePriceBreakdown(room.id, state.checkIn, state.checkOut, state.numberOfRooms, state.adults, state.children, state.wantsBreakfast);
     var reqText = state.specialRequests.length > 0 ? state.specialRequests.join(', ') : 'None';
 
-    var html = '<div style="background: var(--bg-cream); border: 1px solid var(--border-color); padding: 20px; margin-bottom: 20px;">';
-    html += '<p><strong>Guest:</strong> ' + escapeHtml(state.guestName) + ' (' + escapeHtml(state.email) + ')</p>';
-    html += '<p><strong>Phone:</strong> ' + escapeHtml(state.phone) + ' | <strong>Country:</strong> ' + escapeHtml(state.country) + '</p>';
-    html += '<p><strong>Room:</strong> ' + escapeHtml(room.name) + ' &times; ' + state.numberOfRooms + '</p>';
-    html += '<p><strong>Dates:</strong> ' + formatDisplayDate(state.checkIn) + ' to ' + formatDisplayDate(state.checkOut) + ' (' + price.nights + ' nights)</p>';
-    html += '<p><strong>Special Requests:</strong> ' + escapeHtml(reqText) + '</p>';
-    html += '<p style="margin-top: 10px; font-size: 1.2rem;"><strong>Total: ' + formatCurrency(price.finalTotal) + '</strong></p>';
-    html += '</div>';
-    reviewBox.innerHTML = html;
+    reviewBox.innerHTML = `
+      <div style="background: var(--bg-cream); border: 1px solid var(--border-color); padding: 20px; margin-bottom: 20px;">
+        <p><strong>Guest:</strong> ${escapeHtml(state.guestName)} (${escapeHtml(state.email)})</p>
+        <p><strong>Phone:</strong> ${escapeHtml(state.phone)} | <strong>Country:</strong> ${escapeHtml(state.country)}</p>
+        <p><strong>Room:</strong> ${escapeHtml(room.name)} &times; ${state.numberOfRooms}</p>
+        <p><strong>Dates:</strong> ${formatDisplayDate(state.checkIn)} to ${formatDisplayDate(state.checkOut)} (${price.nights} nights)</p>
+        <p><strong>Special Requests:</strong> ${escapeHtml(reqText)}</p>
+        <p style="margin-top: 10px; font-size: 1.2rem;"><strong>Total: ${formatCurrency(price.finalTotal)}</strong></p>
+      </div>
+    `;
 
     document.getElementById('step-4-prev').addEventListener('click', function () {
       window.location.href = 'booking-guest.html';
@@ -311,7 +314,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     confirmBtn.addEventListener('click', function () {
-      var bookingId = 'HTL-' + Math.floor(100000 + Math.random() * 900000);
+      var bookingId = `HTL-${Math.floor(100000 + Math.random() * 900000)}`;
       var newBooking = {
         bookingId: bookingId,
         guestName: state.guestName,
@@ -342,7 +345,7 @@ document.addEventListener('DOMContentLoaded', function () {
       addBooking(newBooking);
       sessionStorage.setItem('hotelora_last_confirmed_id', bookingId);
       sessionStorage.removeItem(DRAFT_KEY);
-      window.location.href = 'confirmation.html?bookingId=' + bookingId;
+      window.location.href = `confirmation.html?bookingId=${bookingId}`;
     });
   }
 

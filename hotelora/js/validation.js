@@ -59,12 +59,12 @@ function validateDateRange(checkInStr, checkOutStr) {
 function formatCurrency(amount) {
   var num = Number(amount);
   if (isNaN(num)) num = 0;
-  return '$' + num.toFixed(2);
+  return `$${num.toFixed(2)}`;
 }
 
 function formatDisplayDate(dateStr) {
   if (!dateStr) return 'N/A';
-  var d = new Date(dateStr + 'T00:00:00');
+  var d = new Date(`${dateStr}T00:00:00`);
   if (isNaN(d.getTime())) return dateStr;
   return d.toDateString();
 }
@@ -86,7 +86,7 @@ function showToast(message, type) {
   }
 
   var toast = document.createElement('div');
-  toast.className = 'toast-item toast-' + type;
+  toast.className = `toast-item toast-${type}`;
   toast.textContent = message;
   container.appendChild(toast);
 
