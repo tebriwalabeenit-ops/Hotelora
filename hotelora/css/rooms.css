@@ -1,7 +1,3 @@
-/* ==========================================================================
-   HOTELORA - ROOMS LISTING & COMPARISON STYLESHEET
-   ========================================================================== */
-
 .page-hero {
   background: linear-gradient(rgba(20, 23, 28, 0.7), rgba(20, 23, 28, 0.8)),
               url('https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=2000&q=80') center/cover no-repeat;
@@ -23,7 +19,6 @@
   margin: 0 auto;
 }
 
-/* Filter & Controls Toolbar */
 .rooms-toolbar-section {
   background-color: #ffffff;
   border-bottom: 1px solid var(--border-color);
@@ -74,7 +69,6 @@
   gap: 10px;
 }
 
-/* Availability Calendar Section in Rooms Page */
 .calendar-collapsible-section {
   background-color: var(--bg-cream-alt);
   border-radius: var(--radius-md);
@@ -95,7 +89,6 @@
   color: var(--charcoal-900);
 }
 
-/* Room Card Extended Features */
 .room-card.is-selected-for-compare {
   border-color: var(--primary-gold);
   box-shadow: 0 0 0 2px var(--primary-gold);
@@ -146,7 +139,6 @@
   margin-left: 6px;
 }
 
-/* Sticky Bottom Comparison Floating Dock */
 .comparison-dock {
   position: fixed;
   bottom: 24px;
@@ -203,7 +195,6 @@
   color: #ffffff;
 }
 
-/* Comparison Table Modal */
 .comparison-table-wrapper {
   overflow-x: auto;
   margin-top: 10px;
@@ -265,7 +256,6 @@
   color: var(--status-full);
 }
 
-/* Room Details Modal Specifics */
 .room-modal-hero-img {
   width: 100%;
   height: 280px;
@@ -311,7 +301,6 @@
   font-size: 0.88rem;
 }
 
-/* Responsive adjustment for comparison */
 @media (max-width: 768px) {
   .rooms-filter-bar {
     flex-direction: column;

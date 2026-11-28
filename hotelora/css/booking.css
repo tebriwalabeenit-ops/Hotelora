@@ -1,84 +1,7 @@
-/* ==========================================================================
-   HOTELORA - MULTI-STEP BOOKING WORKFLOW STYLESHEET
-   ========================================================================== */
-
 .booking-page-wrap {
   padding: 50px 0 80px;
 }
 
-/* Stepper Progress Header */
-.booking-stepper {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: relative;
-  max-width: 800px;
-  margin: 0 auto 50px;
-}
-
-.booking-stepper::before {
-  content: '';
-  position: absolute;
-  top: 20px;
-  left: 40px;
-  right: 40px;
-  height: 2px;
-  background-color: var(--border-color);
-  z-index: 1;
-}
-
-.step-item {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.step-circle {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background-color: #ffffff;
-  border: 2px solid var(--border-color);
-  color: var(--text-muted);
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.95rem;
-  margin-bottom: 8px;
-  transition: var(--transition);
-}
-
-.step-label {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.step-item.active .step-circle {
-  background-color: var(--primary-gold);
-  border-color: var(--primary-gold);
-  color: #ffffff;
-  box-shadow: 0 0 0 4px var(--primary-gold-soft);
-}
-
-.step-item.active .step-label {
-  color: var(--charcoal-900);
-  font-weight: 700;
-}
-
-.step-item.completed .step-circle {
-  background-color: var(--charcoal-900);
-  border-color: var(--charcoal-900);
-  color: #ffffff;
-}
-
-/* Main Layout Grid */
 .booking-grid {
   display: grid;
   grid-template-columns: 1fr 380px;
@@ -86,24 +9,13 @@
   align-items: flex-start;
 }
 
-/* Booking Steps Container */
 .booking-step-panel {
   background-color: #ffffff;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-color);
   padding: 36px;
   box-shadow: var(--shadow-sm);
-  display: none;
-}
-
-.booking-step-panel.active {
   display: block;
-  animation: fadeInStep 0.3s ease;
-}
-
-@keyframes fadeInStep {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 .step-header {
@@ -123,7 +35,6 @@
   font-size: 0.95rem;
 }
 
-/* Room Selection Radio Cards in Step 2 */
 .room-selection-options {
   display: flex;
   flex-direction: column;
@@ -186,14 +97,12 @@
   font-weight: 400;
 }
 
-/* Form 2-column groups */
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
 }
 
-/* Special Requests Grid */
 .special-requests-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -232,7 +141,6 @@
   color: var(--charcoal-800);
 }
 
-/* Step Navigation Button Row */
 .step-navigation-bar {
   display: flex;
   align-items: center;
@@ -242,7 +150,6 @@
   border-top: 1px solid var(--border-color);
 }
 
-/* Sticky Price Summary Sidebar */
 .booking-summary-sidebar {
   position: sticky;
   top: 100px;
@@ -360,7 +267,6 @@
   gap: 8px;
 }
 
-/* Agreement Checkbox in Step 4 */
 .confirmation-agreement {
   background-color: var(--bg-cream-alt);
   border-radius: var(--radius-sm);
@@ -387,7 +293,6 @@
   cursor: pointer;
 }
 
-/* Responsive adjustments */
 @media (max-width: 992px) {
   .booking-grid {
     grid-template-columns: 1fr;
@@ -401,14 +306,6 @@
 }
 
 @media (max-width: 600px) {
-  .booking-stepper {
-    flex-wrap: wrap;
-    gap: 12px;
-    justify-content: center;
-  }
-  .booking-stepper::before {
-    display: none;
-  }
   .room-select-card {
     flex-direction: column;
   }

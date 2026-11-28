@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Step 2: Choose Room — HOTELORA Luxury Hotel</title>
+  <meta name="description" content="Choose your preferred room category at HOTELORA.">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/booking.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-container">
+      <a href="index.html" class="brand-logo" aria-label="HOTELORA Home">
+        <div class="brand-logo-mark">H</div>
+        HOTEL<span>ORA</span>
+      </a>
+
+      <nav class="main-nav" id="main-nav">
+        <ul class="nav-links">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="rooms.html" class="nav-link">Rooms</a></li>
+        </ul>
+      </nav>
+
+      <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="booking-page-wrap">
+    <div class="container">
+
+      <div class="booking-grid">
+
+        <div class="booking-forms-column">
+          <section class="booking-step-panel" aria-labelledby="step2-title">
+            <div class="step-header">
+              <h2 id="step2-title">Step 2: Select Your Preferred Room Category</h2>
+              <p>Choose an available room that matches your style and preferences.</p>
+            </div>
+
+            <div class="room-selection-options" id="room-options-container">
+
+            </div>
+
+            <div class="step-navigation-bar">
+              <button type="button" class="btn btn-outline" id="step-2-prev">&larr; Back to Dates</button>
+              <button type="button" class="btn btn-primary" id="step-2-next">Continue to Guest Details &rarr;</button>
+            </div>
+          </section>
+        </div>
+
+        <aside class="booking-summary-sidebar">
+          <div class="summary-header">
+            <h3>Reservation Summary</h3>
+          </div>
+
+          <div class="summary-room-preview">
+            <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=300&q=80" alt="Selected Room" class="summary-room-thumb" id="summary-thumb" />
+            <div class="summary-room-info">
+              <h4 id="summary-room-name">Standard Room</h4>
+              <span class="badge badge-available">Selected</span>
+            </div>
+          </div>
+
+          <ul class="summary-stay-details">
+            <li><span>Dates:</span> <strong id="summary-dates">-</strong></li>
+            <li><span>Duration:</span> <strong id="summary-nights">0 Nights</strong></li>
+            <li><span>Guests:</span> <strong id="summary-guests">2 Adults</strong></li>
+            <li><span>Rooms:</span> <strong id="summary-rooms">1 Room</strong></li>
+          </ul>
+
+          <table class="price-breakdown-table">
+            <tbody>
+              <tr>
+                <td>Room Subtotal:</td>
+                <td id="sum-subtotal">$0.00</td>
+              </tr>
+              <tr id="sum-discount-row" class="discount-row" style="display: none;">
+                <td>Promo Discount:</td>
+                <td id="sum-discount">-$0.00</td>
+              </tr>
+              <tr id="sum-extraguest-row" style="display: none;">
+                <td>Extra Guest Fee:</td>
+                <td id="sum-extraguest">+$0.00</td>
+              </tr>
+              <tr>
+                <td>Taxes &amp; Fees (12%):</td>
+                <td id="sum-taxes">+$0.00</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="summary-total-box">
+            <span class="summary-total-label">Total Amount:</span>
+            <span class="summary-total-amount" id="sum-total">$0.00</span>
+          </div>
+
+          <div class="demo-notice-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+            <span>Free cancellation up to 24 hours prior to arrival.</span>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="border: none; padding-top: 0;">
+        <div>&copy; 2026 HOTELORA Resort &amp; Spa. All rights reserved.</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/storage.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/pricing.js"></script>
+  <script src="js/availability.js"></script>
+  <script src="js/booking.js"></script>
+</body>
+</html>

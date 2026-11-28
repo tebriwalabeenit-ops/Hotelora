@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Step 3: Guest Details — HOTELORA Luxury Hotel</title>
+  <meta name="description" content="Provide your guest information and special requests at HOTELORA.">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/booking.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-container">
+      <a href="index.html" class="brand-logo" aria-label="HOTELORA Home">
+        <div class="brand-logo-mark">H</div>
+        HOTEL<span>ORA</span>
+      </a>
+
+      <nav class="main-nav" id="main-nav">
+        <ul class="nav-links">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="rooms.html" class="nav-link">Rooms</a></li>
+        </ul>
+      </nav>
+
+      <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="booking-page-wrap">
+    <div class="container">
+
+      <div class="booking-grid">
+
+        <div class="booking-forms-column">
+          <section class="booking-step-panel" aria-labelledby="step3-title">
+            <div class="step-header">
+              <h2 id="step3-title">Step 3: Guest Information &amp; Special Requests</h2>
+              <p>Please provide your contact information and customize your stay.</p>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="guest-fullname" class="form-label">Full Name <span class="required">*</span></label>
+                <input type="text" id="guest-fullname" class="form-input" placeholder="e.g. Eleanor Vance" required />
+              </div>
+
+              <div class="form-group">
+                <label for="guest-email" class="form-label">Email Address <span class="required">*</span></label>
+                <input type="email" id="guest-email" class="form-input" placeholder="e.g. eleanor@example.com" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="guest-phone" class="form-label">Phone Number <span class="required">*</span></label>
+                <input type="tel" id="guest-phone" class="form-input" placeholder="+1 (555) 019-2834" required />
+              </div>
+
+              <div class="form-group">
+                <label for="guest-country" class="form-label">Country / Region <span class="required">*</span></label>
+                <input type="text" id="guest-country" class="form-input" value="United States" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="guest-arrival" class="form-label">Estimated Arrival Time</label>
+                <select id="guest-arrival" class="form-select">
+                  <option value="14:00">14:00 (2:00 PM)</option>
+                  <option value="15:00" selected>15:00 (3:00 PM - Standard Check-in)</option>
+                  <option value="16:00">16:00 (4:00 PM)</option>
+                  <option value="18:00">18:00 (6:00 PM)</option>
+                  <option value="20:00">20:00 (8:00 PM)</option>
+                  <option value="22:00">Late Arrival (After 10:00 PM)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="guest-accessibility" class="form-label">Accessibility Requirements</label>
+                <select id="guest-accessibility" class="form-select">
+                  <option value="None" selected>Standard Accessibility</option>
+                  <option value="Wheelchair Accessible">Wheelchair Accessible Suite</option>
+                  <option value="Ground Floor / Elevator Close">Near Elevator / Low Floor</option>
+                  <option value="Roll-in Shower">Roll-in Shower Needed</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="guest-bed-pref" class="form-label">Bed Setup Preference</label>
+              <select id="guest-bed-pref" class="form-select">
+                <option value="Default" selected>Standard Layout (As configured)</option>
+                <option value="King Bed Preferred">Single Large King Bed</option>
+                <option value="Twin Beds Preferred">Twin Separate Beds</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Special Requests (Select all that apply)</label>
+              <div class="special-requests-grid">
+                <label class="special-request-item">
+                  <input type="checkbox" name="special-requests" value="Early check-in" />
+                  <span class="special-request-label">Early check-in</span>
+                </label>
+                <label class="special-request-item">
+                  <input type="checkbox" name="special-requests" value="Late check-out" />
+                  <span class="special-request-label">Late check-out</span>
+                </label>
+                <label class="special-request-item">
+                  <input type="checkbox" name="special-requests" value="Airport pickup" />
+                  <span class="special-request-label">Airport pickup</span>
+                </label>
+                <label class="special-request-item">
+                  <input type="checkbox" name="special-requests" value="Extra pillows" />
+                  <span class="special-request-label">Extra pillows</span>
+                </label>
+                <label class="special-request-item">
+                  <input type="checkbox" name="special-requests" value="Extra bed" />
+                  <span class="special-request-label">Extra bed</span>
+                </label>
+                <label class="special-request-item">
+                  <input type="checkbox" name="special-requests" value="Vegetarian meal" />
+                  <span class="special-request-label">Vegetarian meal</span>
+                </label>
+                <label class="special-request-item">
+                  <input type="checkbox" name="special-requests" value="Birthday decoration" />
+                  <span class="special-request-label">Birthday decoration</span>
+                </label>
+                <label class="special-request-item">
+                  <input type="checkbox" name="special-requests" value="Honeymoon arrangement" />
+                  <span class="special-request-label">Honeymoon arrangement</span>
+                </label>
+                <label class="special-request-item">
+                  <input type="checkbox" name="special-requests" value="Other requests" />
+                  <span class="special-request-label">Other requests</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="guest-instructions" class="form-label">Additional Instructions / Dietary Notes</label>
+              <textarea id="guest-instructions" class="form-textarea" placeholder="Please mention any specific flight details, dietary preferences, or arrangements you would like our concierge to prepare..."></textarea>
+            </div>
+
+            <div class="step-navigation-bar">
+              <button type="button" class="btn btn-outline" id="step-3-prev">&larr; Back to Room</button>
+              <button type="button" class="btn btn-primary" id="step-3-next">Review Booking Summary &rarr;</button>
+            </div>
+          </section>
+        </div>
+
+        <aside class="booking-summary-sidebar">
+          <div class="summary-header">
+            <h3>Reservation Summary</h3>
+          </div>
+
+          <div class="summary-room-preview">
+            <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=300&q=80" alt="Selected Room" class="summary-room-thumb" id="summary-thumb" />
+            <div class="summary-room-info">
+              <h4 id="summary-room-name">Standard Room</h4>
+              <span class="badge badge-available">Selected</span>
+            </div>
+          </div>
+
+          <ul class="summary-stay-details">
+            <li><span>Dates:</span> <strong id="summary-dates">-</strong></li>
+            <li><span>Duration:</span> <strong id="summary-nights">0 Nights</strong></li>
+            <li><span>Guests:</span> <strong id="summary-guests">2 Adults</strong></li>
+            <li><span>Rooms:</span> <strong id="summary-rooms">1 Room</strong></li>
+          </ul>
+
+          <table class="price-breakdown-table">
+            <tbody>
+              <tr>
+                <td>Room Subtotal:</td>
+                <td id="sum-subtotal">$0.00</td>
+              </tr>
+              <tr id="sum-discount-row" class="discount-row" style="display: none;">
+                <td>Promo Discount:</td>
+                <td id="sum-discount">-$0.00</td>
+              </tr>
+              <tr id="sum-extraguest-row" style="display: none;">
+                <td>Extra Guest Fee:</td>
+                <td id="sum-extraguest">+$0.00</td>
+              </tr>
+              <tr>
+                <td>Taxes &amp; Fees (12%):</td>
+                <td id="sum-taxes">+$0.00</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="summary-total-box">
+            <span class="summary-total-label">Total Amount:</span>
+            <span class="summary-total-amount" id="sum-total">$0.00</span>
+          </div>
+
+          <div class="demo-notice-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+            <span>Free cancellation up to 24 hours prior to arrival.</span>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="border: none; padding-top: 0;">
+        <div>&copy; 2026 HOTELORA Resort &amp; Spa. All rights reserved.</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/storage.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/pricing.js"></script>
+  <script src="js/availability.js"></script>
+  <script src="js/booking.js"></script>
+</body>
+</html>

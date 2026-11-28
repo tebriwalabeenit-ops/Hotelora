@@ -1,31 +1,25 @@
-/* ==========================================================================
-   HOTELORA - MODERN LUXURY HOTEL RESERVATION MANAGEMENT SYSTEM
-   Main Global Stylesheet
-   ========================================================================== */
-
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
 
 :root {
-  /* Color Palette - Luxury Warm Neutral & Subtle Gold */
+
   --primary-gold: #b38b4d;
   --primary-gold-dark: #8f692d;
   --primary-gold-light: #dfc28d;
   --primary-gold-soft: rgba(179, 139, 77, 0.12);
-  
+
   --charcoal-900: #14171c;
   --charcoal-800: #1e242d;
   --charcoal-700: #2d3440;
   --text-primary: #1e242d;
   --text-muted: #5e6878;
   --text-light: #8e98a8;
-  
+
   --bg-cream: #faf8f5;
   --bg-cream-alt: #f4f0e8;
   --card-bg: #ffffff;
   --border-color: #e6e0d4;
   --border-light: #f0ece3;
 
-  /* Status Colors */
   --status-available: #10b981;
   --status-available-bg: #ecfdf5;
   --status-limited: #f59e0b;
@@ -35,11 +29,9 @@
   --status-pending: #3b82f6;
   --status-pending-bg: #eff6ff;
 
-  /* Typography */
   --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  /* Elevation */
   --shadow-sm: 0 2px 6px rgba(20, 23, 28, 0.04);
   --shadow-md: 0 6px 20px rgba(20, 23, 28, 0.07);
   --shadow-lg: 0 12px 36px rgba(20, 23, 28, 0.12);
@@ -48,11 +40,9 @@
   --radius-lg: 16px;
   --radius-full: 9999px;
 
-  /* Transitions */
   --transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Reset & Box Sizing */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -75,7 +65,6 @@ body {
   flex-direction: column;
 }
 
-/* Typography Base */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-serif);
   color: var(--charcoal-900);
@@ -95,7 +84,6 @@ img {
   display: block;
 }
 
-/* Utility Containers */
 .container {
   width: 100%;
   max-width: 1240px;
@@ -116,7 +104,6 @@ img {
   border: 0;
 }
 
-/* Header & Navigation Bar */
 .site-header {
   position: sticky;
   top: 0;
@@ -214,7 +201,6 @@ img {
   color: var(--charcoal-900);
 }
 
-/* Button System */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -277,7 +263,6 @@ img {
   font-size: 1.05rem;
 }
 
-/* Form Controls */
 .form-group {
   margin-bottom: 20px;
 }
@@ -317,7 +302,6 @@ img {
   min-height: 100px;
 }
 
-/* Badge System */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -372,7 +356,6 @@ img {
   border: 1px solid rgba(107, 114, 128, 0.25);
 }
 
-/* Hero Section */
 .hero-section {
   position: relative;
   min-height: 580px;
@@ -417,7 +400,6 @@ img {
   margin: 0 auto 36px;
 }
 
-/* Booking Search Panel */
 .search-panel-container {
   margin-top: -50px;
   position: relative;
@@ -459,7 +441,6 @@ img {
   width: 100%;
 }
 
-/* Section Header Component */
 .section-header {
   text-align: center;
   max-width: 680px;
@@ -488,7 +469,6 @@ img {
   color: var(--text-muted);
 }
 
-/* Hotel Highlights Section */
 .highlights-section {
   padding: 70px 0;
   background-color: var(--bg-cream-alt);
@@ -546,7 +526,6 @@ img {
   color: var(--text-muted);
 }
 
-/* Featured Rooms Section */
 .featured-rooms-section {
   padding: 80px 0;
 }
@@ -688,7 +667,6 @@ img {
   flex: 1;
 }
 
-/* Experience / Hospitality Story Banner */
 .experience-banner {
   padding: 90px 0;
   background-color: #ffffff;
@@ -771,7 +749,6 @@ img {
   color: rgba(255, 255, 255, 0.8);
 }
 
-/* Footer */
 .site-footer {
   margin-top: auto;
   background-color: var(--charcoal-900);
@@ -844,7 +821,6 @@ img {
   color: var(--text-light);
 }
 
-/* Modal Dialog */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -923,7 +899,6 @@ img {
   background-color: var(--bg-cream);
 }
 
-/* Interactive Availability Calendar Styles */
 .calendar-wrapper {
   background-color: #ffffff;
   border: 1px solid var(--border-color);
@@ -1144,7 +1119,6 @@ img {
   cursor: pointer;
 }
 
-/* Toast Notifications */
 .toast-container {
   position: fixed;
   bottom: 24px;
@@ -1215,7 +1189,6 @@ img {
   }
 }
 
-/* Responsive Media Queries */
 @media (max-width: 992px) {
   .hero-title {
     font-size: 2.8rem;
@@ -1293,7 +1266,6 @@ img {
   }
 }
 
-/* Print Styles */
 @media print {
   .site-header, .site-footer, .search-panel-container, .btn, .no-print {
     display: none !important;

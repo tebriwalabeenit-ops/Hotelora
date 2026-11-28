@@ -1,162 +1,115 @@
-/**
- * HOTELORA - LocalStorage Data Persistence
- * Basic functions to read and save rooms, bookings, pricing, and settings.
- */
+var ROOMS_KEY = 'hotelora_rooms_v1';
+var BOOKINGS_KEY = 'hotelora_bookings_v1';
 
-const ROOMS_KEY = 'hotelora_rooms_v1';
-const BOOKINGS_KEY = 'hotelora_bookings_v1';
-const PRICING_KEY = 'hotelora_pricing_v1';
-const SETTINGS_KEY = 'hotelora_settings_v1';
-
-// Default room categories
-const DEFAULT_ROOMS = [
+var DEFAULT_ROOMS = [
   {
     id: 'std-01',
     name: 'Standard Room',
     category: 'Standard Room',
-    description: 'Thoughtfully designed for comfort and tranquility, our Standard Room features contemporary furnishings, a plush queen-size bed, and essential amenities for business or leisure travelers.',
+    description: 'Comfortable room with modern furnishings, a plush queen bed, and essential amenities.',
     price: 120,
     weekendPrice: 145,
-    seasonalPrice: 135,
     discountPercentage: 0,
     inventory: 10,
     occupancy: { adults: 2, children: 1, maxGuests: 3 },
     bedType: '1 Queen Bed',
     size: '28 m² / 300 sq ft',
-    amenities: ['Free High-Speed Wi-Fi', 'Individual Air Conditioning', '43-inch Smart TV', 'En-suite Rain Shower', 'Tea & Coffee Station', 'Ergonomic Work Desk', 'Electronic In-room Safe'],
+    amenities: ['Free Wi-Fi', 'Air Conditioning', 'Smart TV', 'Rain Shower', 'Coffee Station'],
     balcony: false,
     breakfastIncluded: false,
     cancellationPolicy: 'Free cancellation up to 48 hours before check-in',
-    image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80',
-    featured: true
+    image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80'
   },
   {
     id: 'dlx-02',
     name: 'Deluxe Room',
     category: 'Deluxe Room',
-    description: 'Elevate your stay with our spacious Deluxe Room, featuring panoramic city skyline views, bespoke designer accents, a luxury Italian marble bath, and enhanced comfort.',
+    description: 'Spacious Deluxe Room with city skyline views, marble bath, and private balcony.',
     price: 180,
     weekendPrice: 215,
-    seasonalPrice: 200,
     discountPercentage: 10,
     inventory: 8,
     occupancy: { adults: 2, children: 2, maxGuests: 4 },
     bedType: '1 King Bed or 2 Twin Beds',
     size: '38 m² / 410 sq ft',
-    amenities: ['Free High-Speed Wi-Fi', 'Climate Control AC', 'Private City View Balcony', '55-inch Ultra HD TV', 'Marble Bath with Rain Shower', 'Nespresso Coffee Bar', 'Mini Bar Selection', 'Luxury Bathrobes & Slippers'],
+    amenities: ['Free Wi-Fi', 'Air Conditioning', 'Private Balcony', 'Ultra HD TV', 'Mini Bar'],
     balcony: true,
     breakfastIncluded: true,
     cancellationPolicy: 'Free cancellation up to 24 hours before check-in',
-    image: 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1200&q=80',
-    featured: true
+    image: 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1200&q=80'
   },
   {
     id: 'exe-03',
     name: 'Executive Room',
     category: 'Executive Room',
-    description: 'Tailored for discerning professionals and travelers, the Executive Room includes exclusive access to our 14th-floor Executive Club Lounge, private terrace, and personalized concierge service.',
+    description: 'Tailored for travelers with Executive Lounge access, terrace, and concierge service.',
     price: 260,
     weekendPrice: 295,
-    seasonalPrice: 280,
     discountPercentage: 15,
     inventory: 6,
     occupancy: { adults: 3, children: 1, maxGuests: 4 },
     bedType: '1 King Bed + Lounge Sofa',
     size: '48 m² / 515 sq ft',
-    amenities: ['Executive Club Lounge Access', 'Complimentary Evening Cocktails', 'Private Panoramic Balcony', 'Deep Soaking Tub & Rain Shower', 'Dedicated Concierge', 'Workstation with USB-C Hub', 'High-Speed Wi-Fi 6', 'Turndown Service'],
+    amenities: ['Lounge Access', 'Private Balcony', 'Soaking Tub', 'Workstation', 'Free Wi-Fi'],
     balcony: true,
     breakfastIncluded: true,
     cancellationPolicy: 'Free cancellation up to 24 hours before check-in',
-    image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80',
-    featured: true
+    image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80'
   },
   {
     id: 'ps-04',
     name: 'Premium Suite',
     category: 'Premium Suite',
-    description: 'An oasis of pure luxury featuring an expansive private living parlor, panoramic floor-to-ceiling windows, spa-inspired marble bath with soaking jacuzzi, and optional butler service.',
+    description: 'Luxury suite with private living parlor, ocean-view windows, and jacuzzi bath.',
     price: 390,
     weekendPrice: 450,
-    seasonalPrice: 420,
     discountPercentage: 10,
     inventory: 4,
     occupancy: { adults: 4, children: 2, maxGuests: 6 },
     bedType: '1 King Master Suite + Queen Sofa Bed',
     size: '68 m² / 730 sq ft',
-    amenities: ['Separate Living & Dining Salon', 'Private Wrap-around Balcony', 'Hydromassage Jacuzzi Bath', 'Walk-in Dressing Closet', 'Complimentary Gourmet Minibar', '24/7 Priority Butler Service', 'Premium Sound System', 'Bvlgari Toiletries'],
+    amenities: ['Living Salon', 'Wrap-around Balcony', 'Jacuzzi Bath', 'Gourmet Minibar', 'Butler Service'],
     balcony: true,
     breakfastIncluded: true,
     cancellationPolicy: 'Free cancellation up to 72 hours before check-in',
-    image: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1200&q=80',
-    featured: true
+    image: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1200&q=80'
   },
   {
     id: 'fam-05',
     name: 'Family Suite',
     category: 'Family Suite',
-    description: 'Designed specifically for family getaways with two generous interconnecting bedrooms, two full bathrooms, a children entertainment nook, and generous living space to keep everyone comfortable.',
+    description: 'Two interconnecting bedrooms, two full bathrooms, and plenty of room for families.',
     price: 330,
     weekendPrice: 380,
-    seasonalPrice: 350,
     discountPercentage: 5,
     inventory: 5,
     occupancy: { adults: 5, children: 3, maxGuests: 8 },
     bedType: '1 King Bed + 2 Twin Beds + 1 Daybed',
     size: '64 m² / 690 sq ft',
-    amenities: ['Two Interconnected Bedrooms', 'Two Full En-suite Bathrooms', 'Child-safe Private Balcony', 'Play & Gaming Corner', 'Kitchenette with Microwave & Fridge', 'Kids Welcome Gift Kit', 'Fast Family Wi-Fi', 'Baby Crib upon request'],
+    amenities: ['Two Bedrooms', 'Two Bathrooms', 'Private Balcony', 'Kitchenette', 'Family Wi-Fi'],
     balcony: true,
     breakfastIncluded: true,
     cancellationPolicy: 'Free cancellation up to 48 hours before check-in',
-    image: 'https://images.unsplash.com/photo-1591088398332-8a7791972843?auto=format&fit=crop&w=1200&q=80',
-    featured: true
+    image: 'https://images.unsplash.com/photo-1591088398332-8a7791972843?auto=format&fit=crop&w=1200&q=80'
   }
 ];
 
-// Default pricing settings
-const DEFAULT_PRICING = {
-  extraGuestCharge: 35,
-  breakfastCharge: 25,
-  taxRate: 12,
-  currencySymbol: '$',
-  currencyCode: 'USD',
-  seasonalMultiplier: 1.15
-};
-
-// Default hotel settings
-const DEFAULT_SETTINGS = {
-  hotelName: 'HOTELORA Luxury Resort & Spa',
-  email: 'reservations@hotelora.com',
-  phone: '+1 (800) 468-3567',
-  address: '742 Ocean Promenade, Grand Bay Coastal District',
-  checkInTime: '15:00',
-  checkOutTime: '11:00',
-  cancellationWindowHours: 24
-};
-
-// Format a Date object as YYYY-MM-DD
-function formatDateString(dateObj) {
-  let year = dateObj.getFullYear();
-  let month = dateObj.getMonth() + 1;
-  let day = dateObj.getDate();
-
-  if (month < 10) {
-    month = '0' + month;
-  }
-  if (day < 10) {
-    day = '0' + day;
-  }
+function formatDateString(d) {
+  var year = d.getFullYear();
+  var month = d.getMonth() + 1;
+  var day = d.getDate();
+  if (month < 10) month = '0' + month;
+  if (day < 10) day = '0' + day;
   return year + '-' + month + '-' + day;
 }
 
-// Get a date string offset by a number of days from today
-function getDateStringOffset(daysOffset) {
-  let d = new Date();
-  d.setDate(d.getDate() + daysOffset);
+function getDateStringOffset(days) {
+  var d = new Date();
+  d.setDate(d.getDate() + days);
   return formatDateString(d);
 }
 
-// Sample bookings for first-time setup
-function generateInitialBookings() {
+function getDefaultBookings() {
   return [
     {
       bookingId: 'HTL-109482',
@@ -171,8 +124,9 @@ function generateInitialBookings() {
       adults: 2,
       children: 1,
       numberOfRooms: 1,
-      specialRequests: ['Late check-out', 'Airport pickup', 'Extra pillows'],
+      specialRequests: ['Late check-out', 'Airport pickup'],
       instructions: 'Please arrange airport pickup around 2 PM.',
+      nights: 3,
       subtotal: 540,
       discount: 54,
       extraGuestCharges: 0,
@@ -180,7 +134,7 @@ function generateInitialBookings() {
       taxes: 58.32,
       total: 544.32,
       status: 'Confirmed',
-      createdAt: new Date(Date.now() - 86400000 * 3).toISOString()
+      createdAt: getDateStringOffset(-3)
     },
     {
       bookingId: 'HTL-109483',
@@ -195,8 +149,9 @@ function generateInitialBookings() {
       adults: 2,
       children: 0,
       numberOfRooms: 1,
-      specialRequests: ['Early check-in', 'Vegetarian meal'],
-      instructions: 'High floor preferred please.',
+      specialRequests: ['Early check-in'],
+      instructions: 'High floor preferred.',
+      nights: 4,
       subtotal: 1040,
       discount: 156,
       extraGuestCharges: 0,
@@ -204,31 +159,7 @@ function generateInitialBookings() {
       taxes: 106.08,
       total: 990.08,
       status: 'Confirmed',
-      createdAt: new Date(Date.now() - 86400000 * 2).toISOString()
-    },
-    {
-      bookingId: 'HTL-109484',
-      guestName: 'Sophia & Marcus Rossi',
-      email: 'sophia.rossi@milano.it',
-      phone: '+39 02 8901 2345',
-      country: 'Italy',
-      roomId: 'ps-04',
-      roomName: 'Premium Suite',
-      checkIn: getDateStringOffset(5),
-      checkOut: getDateStringOffset(9),
-      adults: 2,
-      children: 0,
-      numberOfRooms: 1,
-      specialRequests: ['Honeymoon arrangement', 'Birthday decoration'],
-      instructions: 'We are celebrating our 5th wedding anniversary.',
-      subtotal: 1560,
-      discount: 156,
-      extraGuestCharges: 0,
-      breakfastCharges: 0,
-      taxes: 168.48,
-      total: 1572.48,
-      status: 'Pending',
-      createdAt: new Date(Date.now() - 86400000 * 1).toISOString()
+      createdAt: getDateStringOffset(-2)
     },
     {
       bookingId: 'HTL-109480',
@@ -244,7 +175,8 @@ function generateInitialBookings() {
       children: 0,
       numberOfRooms: 1,
       specialRequests: ['Quiet room'],
-      instructions: 'Attended regional seminar.',
+      instructions: '',
+      nights: 4,
       subtotal: 480,
       discount: 0,
       extraGuestCharges: 0,
@@ -252,56 +184,22 @@ function generateInitialBookings() {
       taxes: 69.60,
       total: 649.60,
       status: 'Completed',
-      createdAt: new Date(Date.now() - 86400000 * 8).toISOString()
-    },
-    {
-      bookingId: 'HTL-109481',
-      guestName: 'Clara Dubois',
-      email: 'clara.dubois@parisart.fr',
-      phone: '+33 1 42 68 55 00',
-      country: 'France',
-      roomId: 'fam-05',
-      roomName: 'Family Suite',
-      checkIn: getDateStringOffset(-2),
-      checkOut: getDateStringOffset(2),
-      adults: 3,
-      children: 2,
-      numberOfRooms: 1,
-      specialRequests: ['Extra bed', 'Airport pickup'],
-      instructions: 'Trip rescheduled due to flight changes.',
-      subtotal: 1320,
-      discount: 66,
-      extraGuestCharges: 0,
-      breakfastCharges: 0,
-      taxes: 150.48,
-      total: 1404.48,
-      status: 'Cancelled',
-      cancellationReason: 'Customer requested cancellation due to flight schedule.',
-      createdAt: new Date(Date.now() - 86400000 * 6).toISOString()
+      createdAt: getDateStringOffset(-8)
     }
   ];
 }
 
-// Initialize default data in localStorage if missing
 function initStorage() {
   if (!localStorage.getItem(ROOMS_KEY)) {
-    saveRooms(DEFAULT_ROOMS);
-  }
-  if (!localStorage.getItem(PRICING_KEY)) {
-    savePricingConfig(DEFAULT_PRICING);
-  }
-  if (!localStorage.getItem(SETTINGS_KEY)) {
-    saveSettings(DEFAULT_SETTINGS);
+    localStorage.setItem(ROOMS_KEY, JSON.stringify(DEFAULT_ROOMS));
   }
   if (!localStorage.getItem(BOOKINGS_KEY)) {
-    saveBookings(generateInitialBookings());
+    localStorage.setItem(BOOKINGS_KEY, JSON.stringify(getDefaultBookings()));
   }
 }
 
-// --- Rooms Functions ---
-
 function getRooms() {
-  let data = localStorage.getItem(ROOMS_KEY);
+  var data = localStorage.getItem(ROOMS_KEY);
   if (data) {
     return JSON.parse(data);
   }
@@ -309,8 +207,8 @@ function getRooms() {
 }
 
 function getRoomById(id) {
-  let rooms = getRooms();
-  for (let i = 0; i < rooms.length; i++) {
+  var rooms = getRooms();
+  for (var i = 0; i < rooms.length; i++) {
     if (rooms[i].id === id) {
       return rooms[i];
     }
@@ -318,54 +216,8 @@ function getRoomById(id) {
   return null;
 }
 
-function saveRooms(rooms) {
-  localStorage.setItem(ROOMS_KEY, JSON.stringify(rooms));
-  return true;
-}
-
-function saveRoom(room) {
-  let rooms = getRooms();
-  let found = false;
-
-  for (let i = 0; i < rooms.length; i++) {
-    if (rooms[i].id === room.id) {
-      // Keep existing discountPercentage or featured flag if not set on the incoming object
-      if (room.discountPercentage === undefined) {
-        room.discountPercentage = rooms[i].discountPercentage || 0;
-      }
-      if (room.featured === undefined) {
-        room.featured = rooms[i].featured;
-      }
-      rooms[i] = room;
-      found = true;
-      break;
-    }
-  }
-
-  if (!found) {
-    rooms.push(room);
-  }
-
-  return saveRooms(rooms);
-}
-
-function deleteRoom(id) {
-  let rooms = getRooms();
-  let updated = [];
-
-  for (let i = 0; i < rooms.length; i++) {
-    if (rooms[i].id !== id) {
-      updated.push(rooms[i]);
-    }
-  }
-
-  return saveRooms(updated);
-}
-
-// --- Bookings Functions ---
-
 function getBookings() {
-  let data = localStorage.getItem(BOOKINGS_KEY);
+  var data = localStorage.getItem(BOOKINGS_KEY);
   if (data) {
     return JSON.parse(data);
   }
@@ -373,90 +225,36 @@ function getBookings() {
 }
 
 function getBookingById(id) {
-  let bookings = getBookings();
-  let searchId = id.trim().toLowerCase();
-
-  for (let i = 0; i < bookings.length; i++) {
-    if (bookings[i].bookingId.toLowerCase() === searchId) {
+  var bookings = getBookings();
+  var target = id.trim().toLowerCase();
+  for (var i = 0; i < bookings.length; i++) {
+    if (bookings[i].bookingId.toLowerCase() === target) {
       return bookings[i];
     }
   }
   return null;
 }
 
-function saveBookings(bookings) {
+function addBooking(booking) {
+  var bookings = getBookings();
+  bookings.unshift(booking);
   localStorage.setItem(BOOKINGS_KEY, JSON.stringify(bookings));
   return true;
 }
 
-function addBooking(booking) {
-  let bookings = getBookings();
-
-  for (let i = 0; i < bookings.length; i++) {
-    if (bookings[i].bookingId === booking.bookingId) {
-      booking.bookingId = 'HTL-' + Math.floor(100000 + Math.random() * 900000);
-      break;
-    }
-  }
-
-  bookings.unshift(booking);
-  return saveBookings(bookings);
-}
-
 function updateBookingStatus(bookingId, newStatus, reason) {
-  let bookings = getBookings();
-
-  for (let i = 0; i < bookings.length; i++) {
+  var bookings = getBookings();
+  for (var i = 0; i < bookings.length; i++) {
     if (bookings[i].bookingId === bookingId) {
       bookings[i].status = newStatus;
       if (reason) {
         bookings[i].cancellationReason = reason;
       }
-      bookings[i].updatedAt = new Date().toISOString();
-      return saveBookings(bookings);
+      localStorage.setItem(BOOKINGS_KEY, JSON.stringify(bookings));
+      return true;
     }
   }
-
   return false;
 }
 
-// --- Pricing & Settings Functions ---
-
-function getPricingConfig() {
-  let data = localStorage.getItem(PRICING_KEY);
-  if (data) {
-    return JSON.parse(data);
-  }
-  return DEFAULT_PRICING;
-}
-
-function savePricingConfig(config) {
-  localStorage.setItem(PRICING_KEY, JSON.stringify(config));
-  return true;
-}
-
-function getSettings() {
-  let data = localStorage.getItem(SETTINGS_KEY);
-  if (data) {
-    return JSON.parse(data);
-  }
-  return DEFAULT_SETTINGS;
-}
-
-function saveSettings(settings) {
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-  return true;
-}
-
-// Reset all saved data back to defaults
-function resetDemoData() {
-  localStorage.removeItem(ROOMS_KEY);
-  localStorage.removeItem(BOOKINGS_KEY);
-  localStorage.removeItem(PRICING_KEY);
-  localStorage.removeItem(SETTINGS_KEY);
-  initStorage();
-  return true;
-}
-
-// Initialize data as soon as the script loads
 initStorage();
