@@ -1,7 +1,7 @@
 # HOTELORA — Complete Hotel Reservation Management System
 **Course Project: CSE 326 — Internet Programming / Web Technologies**
 
-A modern luxury hotel reservation web application and administration dashboard built with **HTML5**, **CSS3**, and **Vanilla JavaScript (ES6+)**. 
+A modern luxury hotel reservation web application built with **HTML5**, **CSS3**, and **Vanilla JavaScript**. 
 
 No external frameworks or libraries (no React, Angular, Vue, Bootstrap, Tailwind, jQuery, Node.js, or PHP). The application runs directly in any web browser and uses **LocalStorage** for data persistence.
 
@@ -12,8 +12,6 @@ No external frameworks or libraries (no React, Angular, Vue, Bootstrap, Tailwind
 1. Navigate to the `hotelora/` folder.
 2. Double-click `index.html` (or open it in Google Chrome, Microsoft Edge, or Mozilla Firefox).
 3. The application will initialize sample data automatically into your browser's `localStorage` on first load.
-4. To open the Hotel Administration Dashboard, click **Admin Portal** in the navigation header or open `admin.html` directly.
-   - **Demo Admin Password:** `admin123` (or click **One-Click Quick Sign In**).
 
 ---
 
@@ -29,23 +27,20 @@ CSE 326/
     ├── booking.html            # 4-Step Guided Booking Workflow with live pricing breakdown
     ├── confirmation.html       # Booking Confirmation Voucher with window.print() print layout
     ├── my-bookings.html        # Customer Portal (Search by ID/Name/Email, view voucher, cancel stay)
-    ├── admin.html              # Hotel Administration Dashboard (Overview, Rooms, Bookings, Pricing, Reports)
     │
     ├── css/
     │   ├── style.css           # Global luxury theme, color variables, typography, modals, toasts, print CSS
     │   ├── rooms.css           # Room cards grid, sticky comparison dock, comparison matrix
-    │   ├── booking.css         # Multi-step progress bar, radio room cards, requests checkboxes, sticky sidebar
-    │   └── admin.css           # Admin sidebar, metric cards, tables, pricing matrix, visual charts
+    │   └── booking.css         # Multi-step progress bar, radio room cards, requests checkboxes, sticky sidebar
     │
     ├── js/
-    │   ├── storage.js          # LocalStorage CRUD persistence, default rooms, sample bookings, demo reset
+    │   ├── storage.js          # LocalStorage persistence, default rooms, sample bookings, demo reset
     │   ├── validation.js       # XSS sanitization, email/phone/date validation, toast notifications
-    │   ├── pricing.js          # Dynamic calculation engine (base, weekend, seasonal, discounts, taxes)
-    │   ├── availability.js     # Exact date overlap logic & interactive monthly calendar
+    │   ├── pricing.js          # Dynamic calculation functions (base, weekend, discounts, taxes)
+    │   ├── availability.js     # Date overlap logic & interactive monthly calendar
     │   ├── app.js              # Homepage search form and featured room preview cards
     │   ├── rooms.js            # Catalog filtering, sorting, 3-room comparison with difference highlights
-    │   ├── booking.js          # Multi-step stepper, live pricing updates, booking creation
-    │   └── admin.js            # Admin metrics, room CRUD, reservations manager, pricing editor, reports
+    │   └── booking.js          # Multi-step stepper, live pricing updates, booking creation
     │
     └── assets/
         └── images/             # Local assets directory
@@ -57,13 +52,13 @@ CSE 326/
 
 ### 1. Customer Homepage (`index.html`)
 - **Luxury Brand Aesthetic**: Warm neutrals, charcoal (`#14171c`), soft cream background (`#faf8f5`), subtle gold accents (`#b38b4d`), and serif headings (*Playfair Display*).
-- **Navigation Bar**: Responsive header with mobile hamburger menu and direct links to Home, Rooms, Amenities, My Bookings, and Admin Portal.
+- **Navigation Bar**: Responsive header with mobile hamburger menu and direct links to Home, Rooms, Amenities, and My Bookings.
 - **Hero & Search Panel**: Check-in and check-out date pickers with validation (check-in $\ge$ today, check-out $>$ check-in), guest counts, and room quantity.
 - **Hotel Highlights**: Free Wi-Fi 6, heated infinity pool, fine dining, 24/7 room service, valet parking, and fitness centre.
 - **Featured Rooms**: Live room cards rendered from storage with quick specifications and a detailed modal view.
 
 ### 2. Room Listings & Comparison (`rooms.html`)
-- **Filter & Sort Toolbar**: Filter by category, bed layout (King, Queen, Twin), price range slider (up to $1,000), or sort by price and capacity.
+- **Filter & Sort Toolbar**: Filter by category, bed layout (King, Queen, Twin), or sort by price and capacity.
 - **Interactive Calendar**: Collapsible monthly availability calendar with visual indicators:
   - 🟢 **Green** = Available ($>50\%$ inventory remaining)
   - 🟡 **Yellow** = Limited availability ($1\text{--}50\%$ inventory)
@@ -98,18 +93,6 @@ CSE 326/
   - Confirms cancellation reason.
   - Updates reservation status to `Cancelled` in `localStorage`.
   - Instantly frees up room inventory on the availability calendar.
-
-### 6. Hotel Administration Dashboard (`admin.html`)
-- **Demonstration Admin Login**: Client-side demo authentication overlay with disclaimer and quick sign-in.
-- **Sidebar Tabs**:
-  1. **Overview**: Real-time KPI metrics (Total rooms, Available today, Occupied today, Total bookings, Pending, Cancelled, Estimated revenue), occupancy breakdown, and recent reservations table.
-  2. **Room Management**: Add new room categories, edit existing rooms, delete rooms without active bookings, update inventory, and change images.
-  3. **Availability Calendar**: Master monthly calendar showing occupancy across all categories.
-  4. **Reservation Management**: Filter by status, search bookings, inspect audit details, and update status (*Confirmed, Pending, Completed, Cancelled*).
-  5. **Pricing Management**: Live editable matrix to update base rates, weekend rates, seasonal multipliers, discounts, and tax/surcharge rates.
-  6. **Guest Directory**: View customer history, stay counts, and lifetime spend.
-  7. **Reports & Analytics**: Filter by timeframe (*All Time, Today, Last 7 Days, Last 30 Days*), KPI averages, and CSS category popularity chart.
-  8. **Settings & Demo Reset**: Edit property contact information and reset all data to default demo state.
 
 ---
 

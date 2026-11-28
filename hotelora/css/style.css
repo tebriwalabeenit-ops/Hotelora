@@ -205,25 +205,6 @@ img {
   gap: 16px;
 }
 
-.btn-admin-link {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  padding: 8px 14px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-color);
-  background-color: #fff;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.btn-admin-link:hover {
-  background-color: var(--bg-cream);
-  color: var(--charcoal-900);
-  border-color: var(--primary-gold-light);
-}
-
 .mobile-menu-btn {
   display: none;
   background: none;
@@ -1286,7 +1267,7 @@ img {
     width: 100%;
     flex-direction: column;
   }
-  .header-actions .btn, .btn-admin-link {
+  .header-actions .btn {
     width: 100%;
     justify-content: center;
   }

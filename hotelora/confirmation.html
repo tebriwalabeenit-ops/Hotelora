@@ -121,9 +121,6 @@
           <li><a href="rooms.html" class="nav-link">Rooms</a></li>
           <li><a href="my-bookings.html" class="nav-link">My Bookings</a></li>
         </ul>
-        <div class="header-actions">
-          <a href="admin.html" class="btn-admin-link">Admin Portal</a>
-        </div>
       </nav>
     </div>
   </header>
@@ -268,7 +265,6 @@
     <div class="container">
       <div class="footer-bottom" style="border: none; padding-top: 0;">
         <div>&copy; 2026 HOTELORA Resort &amp; Spa. All rights reserved.</div>
-        <div><a href="admin.html" style="color: var(--primary-gold-light);">Administration Access</a></div>
       </div>
     </div>
   </footer>
@@ -277,16 +273,15 @@
   <script src="js/storage.js"></script>
   <script src="js/validation.js"></script>
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const urlParams = new URLSearchParams(window.location.search);
-      let bookingId = urlParams.get('bookingId');
+    document.addEventListener('DOMContentLoaded', function () {
+      let bookingId = getQueryParam('bookingId');
       if (!bookingId) {
         bookingId = sessionStorage.getItem('hotelora_last_confirmed_id');
       }
 
-      // If still no bookingId, fall back to the most recent booking from storage for testing/preview
+      // Fall back to the most recent booking if opened directly
       if (!bookingId) {
-        const existingBookings = StorageController.getBookings();
+        let existingBookings = getBookings();
         if (existingBookings && existingBookings.length > 0) {
           bookingId = existingBookings[0].bookingId;
         } else {
@@ -295,21 +290,26 @@
         }
       }
 
-      const booking = StorageController.getBookingById(bookingId);
+      let booking = getBookingById(bookingId);
       if (!booking) {
         alert('Booking not found in storage.');
         window.location.href = 'my-bookings.html';
         return;
       }
 
-      // Populate elements
+      // Fill booking details on voucher
       document.getElementById('conf-booking-id').textContent = booking.bookingId;
       document.getElementById('conf-room-name').textContent = booking.roomName || 'Luxury Room';
-      document.getElementById('conf-rooms-count').textContent = `${booking.numberOfRooms} Room(s)`;
-      document.getElementById('conf-checkin').textContent = Validation.formatDisplayDate(booking.checkIn);
-      document.getElementById('conf-checkout').textContent = Validation.formatDisplayDate(booking.checkOut);
-      document.getElementById('conf-nights').textContent = `${booking.nights || 1} Night(s)`;
-      document.getElementById('conf-guests').textContent = `${booking.adults} Adults${booking.children ? `, ${booking.children} Children` : ''}`;
+      document.getElementById('conf-rooms-count').textContent = booking.numberOfRooms + ' Room(s)';
+      document.getElementById('conf-checkin').textContent = formatDisplayDate(booking.checkIn);
+      document.getElementById('conf-checkout').textContent = formatDisplayDate(booking.checkOut);
+      document.getElementById('conf-nights').textContent = (booking.nights || 1) + ' Night(s)';
+
+      let guestsText = booking.adults + ' Adults';
+      if (booking.children) {
+        guestsText += ', ' + booking.children + ' Children';
+      }
+      document.getElementById('conf-guests').textContent = guestsText;
 
       document.getElementById('conf-guest-name').textContent = booking.guestName;
       document.getElementById('conf-email').textContent = booking.email;
@@ -317,37 +317,38 @@
       document.getElementById('conf-country').textContent = booking.country || 'N/A';
       document.getElementById('conf-arrival').textContent = booking.arrivalTime || '15:00';
 
-      const requestsStr = (booking.specialRequests && booking.specialRequests.length > 0)
-        ? booking.specialRequests.join(', ')
-        : 'None specified';
+      let requestsStr = 'None specified';
+      if (booking.specialRequests && booking.specialRequests.length > 0) {
+        requestsStr = booking.specialRequests.join(', ');
+      }
       document.getElementById('conf-special-requests').textContent = requestsStr;
 
-      // Price breakdown
-      document.getElementById('conf-subtotal').textContent = Validation.formatCurrency(booking.subtotal);
-      
-      const discRow = document.getElementById('conf-discount-row');
+      // Fill price breakdown
+      document.getElementById('conf-subtotal').textContent = formatCurrency(booking.subtotal);
+
+      let discRow = document.getElementById('conf-discount-row');
       if (booking.discount > 0) {
         discRow.style.display = 'table-row';
-        document.getElementById('conf-discount').textContent = `-${Validation.formatCurrency(booking.discount)}`;
+        document.getElementById('conf-discount').textContent = '-' + formatCurrency(booking.discount);
       }
 
-      const extraRow = document.getElementById('conf-extra-row');
+      let extraRow = document.getElementById('conf-extra-row');
       if (booking.extraGuestCharges > 0) {
         extraRow.style.display = 'table-row';
-        document.getElementById('conf-extra').textContent = `+${Validation.formatCurrency(booking.extraGuestCharges)}`;
+        document.getElementById('conf-extra').textContent = '+' + formatCurrency(booking.extraGuestCharges);
       }
 
-      const bfastRow = document.getElementById('conf-breakfast-row');
+      let bfastRow = document.getElementById('conf-breakfast-row');
       if (booking.breakfastCharges > 0) {
         bfastRow.style.display = 'table-row';
-        document.getElementById('conf-breakfast').textContent = `+${Validation.formatCurrency(booking.breakfastCharges)}`;
+        document.getElementById('conf-breakfast').textContent = '+' + formatCurrency(booking.breakfastCharges);
       }
 
-      document.getElementById('conf-taxes').textContent = `+${Validation.formatCurrency(booking.taxes)}`;
-      document.getElementById('conf-total').textContent = Validation.formatCurrency(booking.total);
+      document.getElementById('conf-taxes').textContent = '+' + formatCurrency(booking.taxes);
+      document.getElementById('conf-total').textContent = formatCurrency(booking.total);
 
       if (booking.createdAt) {
-        document.getElementById('conf-created-date').textContent = `Booked on: ${Validation.formatDisplayDate(booking.createdAt.split('T')[0])}`;
+        document.getElementById('conf-created-date').textContent = 'Booked on: ' + formatDisplayDate(booking.createdAt.split('T')[0]);
       }
     });
   </script>

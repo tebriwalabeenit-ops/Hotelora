@@ -1,17 +1,14 @@
 /**
- * HOTELORA - LocalStorage Data Persistence Layer
- * Provides robust CRUD operations with initial sample data and fallbacks.
+ * HOTELORA - LocalStorage Data Persistence
+ * Basic functions to read and save rooms, bookings, pricing, and settings.
  */
 
-const STORAGE_KEYS = {
-  ROOMS: 'hotelora_rooms_v1',
-  BOOKINGS: 'hotelora_bookings_v1',
-  PRICING: 'hotelora_pricing_v1',
-  SETTINGS: 'hotelora_settings_v1',
-  ADMIN_SESSION: 'hotelora_admin_session_v1'
-};
+const ROOMS_KEY = 'hotelora_rooms_v1';
+const BOOKINGS_KEY = 'hotelora_bookings_v1';
+const PRICING_KEY = 'hotelora_pricing_v1';
+const SETTINGS_KEY = 'hotelora_settings_v1';
 
-// Initial default luxury room types
+// Default room categories
 const DEFAULT_ROOMS = [
   {
     id: 'std-01',
@@ -115,17 +112,17 @@ const DEFAULT_ROOMS = [
   }
 ];
 
-// Initial default pricing parameters
+// Default pricing settings
 const DEFAULT_PRICING = {
   extraGuestCharge: 35,
   breakfastCharge: 25,
-  taxRate: 12, // percentage
+  taxRate: 12,
   currencySymbol: '$',
   currencyCode: 'USD',
-  seasonalMultiplier: 1.15 // for peak seasons if toggled
+  seasonalMultiplier: 1.15
 };
 
-// Initial default hotel settings
+// Default hotel settings
 const DEFAULT_SETTINGS = {
   hotelName: 'HOTELORA Luxury Resort & Spa',
   email: 'reservations@hotelora.com',
@@ -136,14 +133,29 @@ const DEFAULT_SETTINGS = {
   cancellationWindowHours: 24
 };
 
-// Helper: Get formatted date string YYYY-MM-DD
-function getDateStringOffset(daysOffset) {
-  const d = new Date();
-  d.setDate(d.getDate() + daysOffset);
-  return d.toISOString().split('T')[0];
+// Format a Date object as YYYY-MM-DD
+function formatDateString(dateObj) {
+  let year = dateObj.getFullYear();
+  let month = dateObj.getMonth() + 1;
+  let day = dateObj.getDate();
+
+  if (month < 10) {
+    month = '0' + month;
+  }
+  if (day < 10) {
+    day = '0' + day;
+  }
+  return year + '-' + month + '-' + day;
 }
 
-// Generate realistic sample bookings relative to current date
+// Get a date string offset by a number of days from today
+function getDateStringOffset(daysOffset) {
+  let d = new Date();
+  d.setDate(d.getDate() + daysOffset);
+  return formatDateString(d);
+}
+
+// Sample bookings for first-time setup
 function generateInitialBookings() {
   return [
     {
@@ -164,7 +176,7 @@ function generateInitialBookings() {
       subtotal: 540,
       discount: 54,
       extraGuestCharges: 0,
-      breakfastCharges: 0, // already included in Deluxe
+      breakfastCharges: 0,
       taxes: 58.32,
       total: 544.32,
       status: 'Confirmed',
@@ -270,190 +282,181 @@ function generateInitialBookings() {
   ];
 }
 
-/**
- * Storage Controller Object
- */
-const StorageController = {
-  // Initialize storage if not already populated
-  init() {
-    try {
-      if (!localStorage.getItem(STORAGE_KEYS.ROOMS)) {
-        this.saveRooms(DEFAULT_ROOMS);
-      }
-      if (!localStorage.getItem(STORAGE_KEYS.PRICING)) {
-        this.savePricingConfig(DEFAULT_PRICING);
-      }
-      if (!localStorage.getItem(STORAGE_KEYS.SETTINGS)) {
-        this.saveSettings(DEFAULT_SETTINGS);
-      }
-      if (!localStorage.getItem(STORAGE_KEYS.BOOKINGS)) {
-        this.saveBookings(generateInitialBookings());
-      }
-    } catch (e) {
-      console.warn('LocalStorage initialization warning:', e);
-    }
-  },
-
-  // Rooms CRUD
-  getRooms() {
-    try {
-      const data = localStorage.getItem(STORAGE_KEYS.ROOMS);
-      return data ? JSON.parse(data) : DEFAULT_ROOMS;
-    } catch (e) {
-      console.error('Error reading rooms from storage:', e);
-      return DEFAULT_ROOMS;
-    }
-  },
-
-  getRoomById(id) {
-    const rooms = this.getRooms();
-    return rooms.find(r => r.id === id) || null;
-  },
-
-  saveRooms(rooms) {
-    try {
-      localStorage.setItem(STORAGE_KEYS.ROOMS, JSON.stringify(rooms));
-      return true;
-    } catch (e) {
-      console.error('Error saving rooms:', e);
-      return false;
-    }
-  },
-
-  saveRoom(room) {
-    const rooms = this.getRooms();
-    const index = rooms.findIndex(r => r.id === room.id);
-    if (index >= 0) {
-      rooms[index] = { ...rooms[index], ...room };
-    } else {
-      rooms.push(room);
-    }
-    return this.saveRooms(rooms);
-  },
-
-  deleteRoom(id) {
-    const rooms = this.getRooms();
-    const updated = rooms.filter(r => r.id !== id);
-    return this.saveRooms(updated);
-  },
-
-  // Bookings CRUD
-  getBookings() {
-    try {
-      const data = localStorage.getItem(STORAGE_KEYS.BOOKINGS);
-      return data ? JSON.parse(data) : [];
-    } catch (e) {
-      console.error('Error reading bookings from storage:', e);
-      return [];
-    }
-  },
-
-  getBookingById(id) {
-    const bookings = this.getBookings();
-    return bookings.find(b => b.bookingId.toLowerCase() === id.trim().toLowerCase()) || null;
-  },
-
-  saveBookings(bookings) {
-    try {
-      localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(bookings));
-      return true;
-    } catch (e) {
-      console.error('Error saving bookings:', e);
-      return false;
-    }
-  },
-
-  addBooking(booking) {
-    const bookings = this.getBookings();
-    // Prevent duplicate booking ID
-    const exists = bookings.some(b => b.bookingId === booking.bookingId);
-    if (exists) {
-      booking.bookingId = 'HTL-' + Math.floor(100000 + Math.random() * 900000);
-    }
-    bookings.unshift(booking);
-    return this.saveBookings(bookings);
-  },
-
-  updateBookingStatus(bookingId, newStatus, reason = '') {
-    const bookings = this.getBookings();
-    const booking = bookings.find(b => b.bookingId === bookingId);
-    if (booking) {
-      booking.status = newStatus;
-      if (reason) {
-        booking.cancellationReason = reason;
-      }
-      booking.updatedAt = new Date().toISOString();
-      return this.saveBookings(bookings);
-    }
-    return false;
-  },
-
-  // Pricing Config
-  getPricingConfig() {
-    try {
-      const data = localStorage.getItem(STORAGE_KEYS.PRICING);
-      return data ? JSON.parse(data) : DEFAULT_PRICING;
-    } catch (e) {
-      console.error('Error reading pricing config:', e);
-      return DEFAULT_PRICING;
-    }
-  },
-
-  savePricingConfig(config) {
-    try {
-      localStorage.setItem(STORAGE_KEYS.PRICING, JSON.stringify(config));
-      return true;
-    } catch (e) {
-      console.error('Error saving pricing:', e);
-      return false;
-    }
-  },
-
-  // Settings
-  getSettings() {
-    try {
-      const data = localStorage.getItem(STORAGE_KEYS.SETTINGS);
-      return data ? JSON.parse(data) : DEFAULT_SETTINGS;
-    } catch (e) {
-      console.error('Error reading settings:', e);
-      return DEFAULT_SETTINGS;
-    }
-  },
-
-  saveSettings(settings) {
-    try {
-      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
-      return true;
-    } catch (e) {
-      console.error('Error saving settings:', e);
-      return false;
-    }
-  },
-
-  // Admin Session (Simulated frontend demo auth)
-  isAdminLoggedIn() {
-    return sessionStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === 'true';
-  },
-
-  setAdminLoggedIn(status) {
-    if (status) {
-      sessionStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, 'true');
-    } else {
-      sessionStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
-    }
-  },
-
-  // Reset to default sample data
-  resetDemoData() {
-    localStorage.removeItem(STORAGE_KEYS.ROOMS);
-    localStorage.removeItem(STORAGE_KEYS.BOOKINGS);
-    localStorage.removeItem(STORAGE_KEYS.PRICING);
-    localStorage.removeItem(STORAGE_KEYS.SETTINGS);
-    this.init();
-    return true;
+// Initialize default data in localStorage if missing
+function initStorage() {
+  if (!localStorage.getItem(ROOMS_KEY)) {
+    saveRooms(DEFAULT_ROOMS);
   }
-};
+  if (!localStorage.getItem(PRICING_KEY)) {
+    savePricingConfig(DEFAULT_PRICING);
+  }
+  if (!localStorage.getItem(SETTINGS_KEY)) {
+    saveSettings(DEFAULT_SETTINGS);
+  }
+  if (!localStorage.getItem(BOOKINGS_KEY)) {
+    saveBookings(generateInitialBookings());
+  }
+}
 
-// Initialize right away on script load
-StorageController.init();
+// --- Rooms Functions ---
 
+function getRooms() {
+  let data = localStorage.getItem(ROOMS_KEY);
+  if (data) {
+    return JSON.parse(data);
+  }
+  return DEFAULT_ROOMS;
+}
+
+function getRoomById(id) {
+  let rooms = getRooms();
+  for (let i = 0; i < rooms.length; i++) {
+    if (rooms[i].id === id) {
+      return rooms[i];
+    }
+  }
+  return null;
+}
+
+function saveRooms(rooms) {
+  localStorage.setItem(ROOMS_KEY, JSON.stringify(rooms));
+  return true;
+}
+
+function saveRoom(room) {
+  let rooms = getRooms();
+  let found = false;
+
+  for (let i = 0; i < rooms.length; i++) {
+    if (rooms[i].id === room.id) {
+      // Keep existing discountPercentage or featured flag if not set on the incoming object
+      if (room.discountPercentage === undefined) {
+        room.discountPercentage = rooms[i].discountPercentage || 0;
+      }
+      if (room.featured === undefined) {
+        room.featured = rooms[i].featured;
+      }
+      rooms[i] = room;
+      found = true;
+      break;
+    }
+  }
+
+  if (!found) {
+    rooms.push(room);
+  }
+
+  return saveRooms(rooms);
+}
+
+function deleteRoom(id) {
+  let rooms = getRooms();
+  let updated = [];
+
+  for (let i = 0; i < rooms.length; i++) {
+    if (rooms[i].id !== id) {
+      updated.push(rooms[i]);
+    }
+  }
+
+  return saveRooms(updated);
+}
+
+// --- Bookings Functions ---
+
+function getBookings() {
+  let data = localStorage.getItem(BOOKINGS_KEY);
+  if (data) {
+    return JSON.parse(data);
+  }
+  return [];
+}
+
+function getBookingById(id) {
+  let bookings = getBookings();
+  let searchId = id.trim().toLowerCase();
+
+  for (let i = 0; i < bookings.length; i++) {
+    if (bookings[i].bookingId.toLowerCase() === searchId) {
+      return bookings[i];
+    }
+  }
+  return null;
+}
+
+function saveBookings(bookings) {
+  localStorage.setItem(BOOKINGS_KEY, JSON.stringify(bookings));
+  return true;
+}
+
+function addBooking(booking) {
+  let bookings = getBookings();
+
+  for (let i = 0; i < bookings.length; i++) {
+    if (bookings[i].bookingId === booking.bookingId) {
+      booking.bookingId = 'HTL-' + Math.floor(100000 + Math.random() * 900000);
+      break;
+    }
+  }
+
+  bookings.unshift(booking);
+  return saveBookings(bookings);
+}
+
+function updateBookingStatus(bookingId, newStatus, reason) {
+  let bookings = getBookings();
+
+  for (let i = 0; i < bookings.length; i++) {
+    if (bookings[i].bookingId === bookingId) {
+      bookings[i].status = newStatus;
+      if (reason) {
+        bookings[i].cancellationReason = reason;
+      }
+      bookings[i].updatedAt = new Date().toISOString();
+      return saveBookings(bookings);
+    }
+  }
+
+  return false;
+}
+
+// --- Pricing & Settings Functions ---
+
+function getPricingConfig() {
+  let data = localStorage.getItem(PRICING_KEY);
+  if (data) {
+    return JSON.parse(data);
+  }
+  return DEFAULT_PRICING;
+}
+
+function savePricingConfig(config) {
+  localStorage.setItem(PRICING_KEY, JSON.stringify(config));
+  return true;
+}
+
+function getSettings() {
+  let data = localStorage.getItem(SETTINGS_KEY);
+  if (data) {
+    return JSON.parse(data);
+  }
+  return DEFAULT_SETTINGS;
+}
+
+function saveSettings(settings) {
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  return true;
+}
+
+// Reset all saved data back to defaults
+function resetDemoData() {
+  localStorage.removeItem(ROOMS_KEY);
+  localStorage.removeItem(BOOKINGS_KEY);
+  localStorage.removeItem(PRICING_KEY);
+  localStorage.removeItem(SETTINGS_KEY);
+  initStorage();
+  return true;
+}
+
+// Initialize data as soon as the script loads
+initStorage();

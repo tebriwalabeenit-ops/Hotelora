@@ -1,30 +1,30 @@
 /**
- * HOTELORA - Multi-Step Booking Workflow Controller
- * Guides guest through Step 1 (Dates) -> Step 2 (Room) -> Step 3 (Guest Info & Requests) -> Step 4 (Review & Confirm)
+ * HOTELORA - 4-Step Booking Workflow Script
+ * Step 1: Dates & Guests -> Step 2: Room -> Step 3: Guest Info -> Step 4: Review & Confirm
  */
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', function () {
   // Mobile Nav Toggle
-  const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-  const mainNav = document.getElementById('main-nav');
+  let mobileMenuBtn = document.getElementById('mobile-menu-btn');
+  let mainNav = document.getElementById('main-nav');
   if (mobileMenuBtn && mainNav) {
-    mobileMenuBtn.addEventListener('click', () => mainNav.classList.toggle('show'));
+    mobileMenuBtn.addEventListener('click', function () {
+      mainNav.classList.toggle('show');
+    });
   }
 
-  // Parse initial query params or session storage
-  const urlParams = new URLSearchParams(window.location.search);
-  const sessionSearchStr = sessionStorage.getItem('hotelora_active_search');
-  const sessionSearch = sessionSearchStr ? JSON.parse(sessionSearchStr) : null;
+  // Read saved search data from sessionStorage if available
+  let sessionSearchStr = sessionStorage.getItem('hotelora_active_search');
+  let sessionSearch = sessionSearchStr ? JSON.parse(sessionSearchStr) : null;
 
-  // State
-  let currentStep = 1;
-  const bookingState = {
-    checkIn: urlParams.get('checkIn') || (sessionSearch ? sessionSearch.checkIn : ''),
-    checkOut: urlParams.get('checkOut') || (sessionSearch ? sessionSearch.checkOut : ''),
-    adults: parseInt(urlParams.get('adults'), 10) || (sessionSearch ? sessionSearch.adults : 2),
-    children: parseInt(urlParams.get('children'), 10) || (sessionSearch ? sessionSearch.children : 0),
-    numberOfRooms: parseInt(urlParams.get('rooms'), 10) || (sessionSearch ? sessionSearch.rooms : 1),
-    roomId: urlParams.get('roomId') || 'dlx-02',
+  // Booking State Object
+  let bookingState = {
+    checkIn: getQueryParam('checkIn') || (sessionSearch ? sessionSearch.checkIn : ''),
+    checkOut: getQueryParam('checkOut') || (sessionSearch ? sessionSearch.checkOut : ''),
+    adults: parseInt(getQueryParam('adults'), 10) || (sessionSearch ? sessionSearch.adults : 2),
+    children: parseInt(getQueryParam('children'), 10) || (sessionSearch ? sessionSearch.children : 0),
+    numberOfRooms: parseInt(getQueryParam('rooms'), 10) || (sessionSearch ? sessionSearch.rooms : 1),
+    roomId: getQueryParam('roomId') || 'dlx-02',
     guestName: '',
     email: '',
     phone: '',
@@ -38,56 +38,55 @@ document.addEventListener('DOMContentLoaded', () => {
     wantsBreakfast: false
   };
 
-  // Setup default dates if empty
-  const today = new Date();
-  const defIn = new Date(today);
+  // Default check-in (tomorrow) and check-out (4 days from today)
+  let today = new Date();
+  let defIn = new Date(today);
   defIn.setDate(defIn.getDate() + 1);
-  const defOut = new Date(today);
+  let defOut = new Date(today);
   defOut.setDate(defOut.getDate() + 4);
 
-  const fmtDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  if (!bookingState.checkIn) bookingState.checkIn = fmtDate(defIn);
-  if (!bookingState.checkOut) bookingState.checkOut = fmtDate(defOut);
+  if (!bookingState.checkIn) bookingState.checkIn = formatDateString(defIn);
+  if (!bookingState.checkOut) bookingState.checkOut = formatDateString(defOut);
 
-  // DOM Elements - Stepper
-  const stepItems = document.querySelectorAll('.step-item');
-  const stepPanels = document.querySelectorAll('.booking-step-panel');
+  // Stepper Elements
+  let stepItems = document.querySelectorAll('.step-item');
+  let stepPanels = document.querySelectorAll('.booking-step-panel');
 
-  // DOM Elements - Step 1
-  const step1CheckIn = document.getElementById('booking-checkin');
-  const step1CheckOut = document.getElementById('booking-checkout');
-  const step1Rooms = document.getElementById('booking-rooms-count');
-  const step1Adults = document.getElementById('booking-adults');
-  const step1Children = document.getElementById('booking-children');
-  const step1NextBtn = document.getElementById('step-1-next');
+  // Step 1 Elements
+  let step1CheckIn = document.getElementById('booking-checkin');
+  let step1CheckOut = document.getElementById('booking-checkout');
+  let step1Rooms = document.getElementById('booking-rooms-count');
+  let step1Adults = document.getElementById('booking-adults');
+  let step1Children = document.getElementById('booking-children');
+  let step1NextBtn = document.getElementById('step-1-next');
 
-  // DOM Elements - Step 2
-  const roomOptionsContainer = document.getElementById('room-options-container');
-  const step2PrevBtn = document.getElementById('step-2-prev');
-  const step2NextBtn = document.getElementById('step-2-next');
+  // Step 2 Elements
+  let roomOptionsContainer = document.getElementById('room-options-container');
+  let step2PrevBtn = document.getElementById('step-2-prev');
+  let step2NextBtn = document.getElementById('step-2-next');
 
-  // DOM Elements - Step 3
-  const guestNameInput = document.getElementById('guest-fullname');
-  const guestEmailInput = document.getElementById('guest-email');
-  const guestPhoneInput = document.getElementById('guest-phone');
-  const guestCountryInput = document.getElementById('guest-country');
-  const arrivalTimeSelect = document.getElementById('guest-arrival');
-  const accessibilitySelect = document.getElementById('guest-accessibility');
-  const bedPreferenceSelect = document.getElementById('guest-bed-pref');
-  const instructionsTextarea = document.getElementById('guest-instructions');
-  const specialRequestCheckboxes = document.querySelectorAll('input[name="special-requests"]');
-  const step3PrevBtn = document.getElementById('step-3-prev');
-  const step3NextBtn = document.getElementById('step-3-next');
+  // Step 3 Elements
+  let guestNameInput = document.getElementById('guest-fullname');
+  let guestEmailInput = document.getElementById('guest-email');
+  let guestPhoneInput = document.getElementById('guest-phone');
+  let guestCountryInput = document.getElementById('guest-country');
+  let arrivalTimeSelect = document.getElementById('guest-arrival');
+  let accessibilitySelect = document.getElementById('guest-accessibility');
+  let bedPreferenceSelect = document.getElementById('guest-bed-pref');
+  let instructionsTextarea = document.getElementById('guest-instructions');
+  let specialRequestCheckboxes = document.querySelectorAll('input[name="special-requests"]');
+  let step3PrevBtn = document.getElementById('step-3-prev');
+  let step3NextBtn = document.getElementById('step-3-next');
 
-  // DOM Elements - Step 4
-  const reviewContentMount = document.getElementById('review-content-mount');
-  const agreementCheckbox = document.getElementById('agreement-checkbox');
-  const step4PrevBtn = document.getElementById('step-4-prev');
-  const confirmBookingBtn = document.getElementById('btn-confirm-booking');
+  // Step 4 Elements
+  let reviewContentMount = document.getElementById('review-content-mount');
+  let agreementCheckbox = document.getElementById('agreement-checkbox');
+  let step4PrevBtn = document.getElementById('step-4-prev');
+  let confirmBookingBtn = document.getElementById('btn-confirm-booking');
 
-  // Populate Step 1 controls with initial values
+  // Set initial Step 1 form values
   if (step1CheckIn) {
-    step1CheckIn.min = fmtDate(today);
+    step1CheckIn.min = formatDateString(today);
     step1CheckIn.value = bookingState.checkIn;
   }
   if (step1CheckOut) {
@@ -98,34 +97,38 @@ document.addEventListener('DOMContentLoaded', () => {
   if (step1Adults) step1Adults.value = bookingState.adults;
   if (step1Children) step1Children.value = bookingState.children;
 
-  // Step 1 Event Listeners
+  // Step 1 input listeners
   if (step1CheckIn && step1CheckOut) {
-    step1CheckIn.addEventListener('change', () => {
-      const selected = new Date(step1CheckIn.value);
+    step1CheckIn.addEventListener('change', function () {
+      let selected = new Date(step1CheckIn.value);
       if (!isNaN(selected.getTime())) {
-        const nextDay = new Date(selected);
+        let nextDay = new Date(selected);
         nextDay.setDate(nextDay.getDate() + 1);
-        step1CheckOut.min = fmtDate(nextDay);
+        let nextDayStr = formatDateString(nextDay);
+        step1CheckOut.min = nextDayStr;
         if (step1CheckOut.value <= step1CheckIn.value) {
-          step1CheckOut.value = fmtDate(nextDay);
+          step1CheckOut.value = nextDayStr;
         }
       }
       syncInputsToState();
       updatePriceSummary();
     });
 
-    step1CheckOut.addEventListener('change', () => {
+    step1CheckOut.addEventListener('change', function () {
       syncInputsToState();
       updatePriceSummary();
     });
   }
 
-  [step1Rooms, step1Adults, step1Children].forEach(elem => {
-    if (elem) elem.addEventListener('change', () => {
-      syncInputsToState();
-      updatePriceSummary();
-    });
-  });
+  let step1Selects = [step1Rooms, step1Adults, step1Children];
+  for (let i = 0; i < step1Selects.length; i++) {
+    if (step1Selects[i]) {
+      step1Selects[i].addEventListener('change', function () {
+        syncInputsToState();
+        updatePriceSummary();
+      });
+    }
+  }
 
   function syncInputsToState() {
     bookingState.checkIn = step1CheckIn.value;
@@ -136,134 +139,142 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Step 1 -> Step 2
-  step1NextBtn.addEventListener('click', () => {
+  step1NextBtn.addEventListener('click', function () {
     syncInputsToState();
-    const dateVal = Validation.validateDateRange(bookingState.checkIn, bookingState.checkOut);
+    let dateVal = validateDateRange(bookingState.checkIn, bookingState.checkOut);
     if (!dateVal.valid) {
-      Validation.showToast(dateVal.message, 'error');
+      showToast(dateVal.message, 'error');
       return;
     }
     renderRoomSelectionCards();
     goToStep(2);
   });
 
-  // Step 2: Render room cards
+  // Step 2: Show selectable room cards
   function renderRoomSelectionCards() {
-    const rooms = StorageController.getRooms();
+    let rooms = getRooms();
     let html = '';
 
-    rooms.forEach(room => {
-      const isSelected = room.id === bookingState.roomId;
-      const avail = AvailabilityEngine.checkRangeAvailability(
+    for (let i = 0; i < rooms.length; i++) {
+      let room = rooms[i];
+      let isSelected = room.id === bookingState.roomId;
+      let avail = checkRangeAvailability(
         room.id,
         bookingState.checkIn,
         bookingState.checkOut,
         bookingState.numberOfRooms
       );
 
-      const canSelect = avail.available && avail.remainingRooms >= bookingState.numberOfRooms;
+      let canSelect = avail.available && avail.remainingRooms >= bookingState.numberOfRooms;
       let badgeHtml = '';
       if (!canSelect) {
-        badgeHtml = `<span class="badge badge-full">Sold Out for Dates</span>`;
+        badgeHtml = '<span class="badge badge-full">Sold Out for Dates</span>';
       } else if (avail.remainingRooms <= 3) {
-        badgeHtml = `<span class="badge badge-limited">${avail.remainingRooms} Left</span>`;
+        badgeHtml = '<span class="badge badge-limited">' + avail.remainingRooms + ' Left</span>';
       } else {
-        badgeHtml = `<span class="badge badge-available">Available</span>`;
+        badgeHtml = '<span class="badge badge-available">Available</span>';
       }
 
-      html += `
-        <div class="room-select-card ${isSelected ? 'selected' : ''} ${!canSelect ? 'disabled' : ''}" 
-             data-room-id="${room.id}" 
-             ${canSelect ? 'tabindex="0" role="radio" aria-checked="' + isSelected + '"' : 'style="opacity: 0.6; cursor: not-allowed;"'}>
-          <img src="${Validation.escapeHtml(room.image)}" alt="${Validation.escapeHtml(room.name)}" class="room-select-thumb" />
-          <div class="room-select-details">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
-              <h4 class="room-select-title">${Validation.escapeHtml(room.name)}</h4>
-              ${badgeHtml}
-            </div>
-            <div class="room-select-meta">
-              ${Validation.escapeHtml(room.size)} &bull; ${Validation.escapeHtml(room.bedType)} &bull; Max ${room.occupancy.maxGuests} Guests
-            </div>
-            <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px;">
-              ${Validation.escapeHtml(room.description.slice(0, 100))}...
-            </div>
-            <div class="room-select-price">
-              $${room.price} <span>/ night (weekend: $${room.weekendPrice})</span>
-              ${room.discountPercentage > 0 ? `<span class="room-discount-badge">${room.discountPercentage}% OFF</span>` : ''}
-            </div>
-          </div>
-        </div>
-      `;
-    });
+      let cardClass = 'room-select-card';
+      if (isSelected) cardClass += ' selected';
+      if (!canSelect) cardClass += ' disabled';
+
+      let extraAttr = canSelect ? 'tabindex="0" role="radio"' : 'style="opacity: 0.6; cursor: not-allowed;"';
+      let shortDesc = escapeHtml(room.description.substring(0, 100)) + '...';
+
+      html += '<div class="' + cardClass + '" data-room-id="' + room.id + '" ' + extraAttr + '>';
+      html += '  <img src="' + escapeHtml(room.image) + '" alt="' + escapeHtml(room.name) + '" class="room-select-thumb" />';
+      html += '  <div class="room-select-details">';
+      html += '    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">';
+      html += '      <h4 class="room-select-title">' + escapeHtml(room.name) + '</h4>';
+      html +=        badgeHtml;
+      html += '    </div>';
+      html += '    <div class="room-select-meta">' + escapeHtml(room.size) + ' &bull; ' + escapeHtml(room.bedType) + ' &bull; Max ' + room.occupancy.maxGuests + ' Guests</div>';
+      html += '    <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px;">' + shortDesc + '</div>';
+      html += '    <div class="room-select-price">$' + room.price + ' <span>/ night (weekend: $' + room.weekendPrice + ')</span>';
+      if (room.discountPercentage > 0) {
+        html += ' <span class="room-discount-badge">' + room.discountPercentage + '% OFF</span>';
+      }
+      html += '    </div>';
+      html += '  </div>';
+      html += '</div>';
+    }
 
     roomOptionsContainer.innerHTML = html;
 
-    // Attach selection handlers
-    roomOptionsContainer.querySelectorAll('.room-select-card:not(.disabled)').forEach(card => {
-      card.addEventListener('click', () => {
-        roomOptionsContainer.querySelectorAll('.room-select-card').forEach(c => c.classList.remove('selected'));
-        card.classList.add('selected');
-        bookingState.roomId = card.getAttribute('data-room-id');
+    let cards = roomOptionsContainer.querySelectorAll('.room-select-card:not(.disabled)');
+    for (let i = 0; i < cards.length; i++) {
+      cards[i].addEventListener('click', function () {
+        let allCards = roomOptionsContainer.querySelectorAll('.room-select-card');
+        for (let j = 0; j < allCards.length; j++) {
+          allCards[j].classList.remove('selected');
+        }
+        this.classList.add('selected');
+        bookingState.roomId = this.getAttribute('data-room-id');
         updatePriceSummary();
       });
-    });
+    }
   }
 
-  // Step 2 Nav
-  step2PrevBtn.addEventListener('click', () => goToStep(1));
-  step2NextBtn.addEventListener('click', () => {
+  // Step 2 Navigation
+  step2PrevBtn.addEventListener('click', function () {
+    goToStep(1);
+  });
+
+  step2NextBtn.addEventListener('click', function () {
     if (!bookingState.roomId) {
-      Validation.showToast('Please select a room category.', 'error');
+      showToast('Please select a room category.', 'error');
       return;
     }
-    // Verify room availability again
-    const avail = AvailabilityEngine.checkRangeAvailability(
+
+    let avail = checkRangeAvailability(
       bookingState.roomId,
       bookingState.checkIn,
       bookingState.checkOut,
       bookingState.numberOfRooms
     );
     if (!avail.available) {
-      Validation.showToast(avail.message, 'error');
+      showToast(avail.message, 'error');
       return;
     }
     goToStep(3);
   });
 
-  // Step 3 Nav
-  step3PrevBtn.addEventListener('click', () => goToStep(2));
-  step3NextBtn.addEventListener('click', () => {
-    // Validate guest details
-    const name = guestNameInput.value.trim();
-    const email = guestEmailInput.value.trim();
-    const phone = guestPhoneInput.value.trim();
-    const country = guestCountryInput.value.trim();
+  // Step 3 Navigation & Validation
+  step3PrevBtn.addEventListener('click', function () {
+    goToStep(2);
+  });
+
+  step3NextBtn.addEventListener('click', function () {
+    let name = guestNameInput.value.trim();
+    let email = guestEmailInput.value.trim();
+    let phone = guestPhoneInput.value.trim();
+    let country = guestCountryInput.value.trim();
 
     if (!name || name.length < 2) {
-      Validation.showToast('Please enter your full name.', 'error');
+      showToast('Please enter your full name.', 'error');
       guestNameInput.focus();
       return;
     }
 
-    if (!Validation.isValidEmail(email)) {
-      Validation.showToast('Please enter a valid email address.', 'error');
+    if (!isValidEmail(email)) {
+      showToast('Please enter a valid email address.', 'error');
       guestEmailInput.focus();
       return;
     }
 
-    if (!Validation.isValidPhone(phone)) {
-      Validation.showToast('Please enter a valid phone number (at least 7 digits).', 'error');
+    if (!isValidPhone(phone)) {
+      showToast('Please enter a valid phone number (at least 7 digits).', 'error');
       guestPhoneInput.focus();
       return;
     }
 
     if (!country) {
-      Validation.showToast('Please provide your country/region of residence.', 'error');
+      showToast('Please provide your country/region of residence.', 'error');
       guestCountryInput.focus();
       return;
     }
 
-    // Capture state
     bookingState.guestName = name;
     bookingState.email = email;
     bookingState.phone = phone;
@@ -273,16 +284,17 @@ document.addEventListener('DOMContentLoaded', () => {
     bookingState.bedPreference = bedPreferenceSelect.value;
     bookingState.instructions = instructionsTextarea.value.trim();
 
-    const selectedReqs = [];
+    let selectedReqs = [];
     let wantsBreakfast = false;
-    specialRequestCheckboxes.forEach(cb => {
+    for (let i = 0; i < specialRequestCheckboxes.length; i++) {
+      let cb = specialRequestCheckboxes[i];
       if (cb.checked) {
         selectedReqs.push(cb.value);
         if (cb.value === 'Vegetarian meal' || cb.value === 'Daily Gourmet Breakfast') {
           wantsBreakfast = true;
         }
       }
-    });
+    }
     bookingState.specialRequests = selectedReqs;
     bookingState.wantsBreakfast = wantsBreakfast;
 
@@ -292,140 +304,126 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Step 4: Render Review Summary
   function renderReviewSummary() {
-    const room = StorageController.getRoomById(bookingState.roomId);
-    const breakdown = PricingEngine.calculateBreakdown({
-      roomId: bookingState.roomId,
-      checkIn: bookingState.checkIn,
-      checkOut: bookingState.checkOut,
-      numberOfRooms: bookingState.numberOfRooms,
-      adults: bookingState.adults,
-      children: bookingState.children,
-      wantsBreakfast: bookingState.wantsBreakfast
-    });
+    let room = getRoomById(bookingState.roomId);
+    let breakdown = calculatePriceBreakdown(
+      bookingState.roomId,
+      bookingState.checkIn,
+      bookingState.checkOut,
+      bookingState.numberOfRooms,
+      bookingState.adults,
+      bookingState.children,
+      bookingState.wantsBreakfast
+    );
 
-    const requestsHtml = bookingState.specialRequests.length > 0
-      ? bookingState.specialRequests.map(r => `<span class="amenity-chip">${Validation.escapeHtml(r)}</span>`).join(' ')
-      : '<span class="text-muted">None specified</span>';
+    let requestsHtml = '<span class="text-muted">None specified</span>';
+    if (bookingState.specialRequests.length > 0) {
+      requestsHtml = '';
+      for (let i = 0; i < bookingState.specialRequests.length; i++) {
+        requestsHtml += '<span class="amenity-chip">' + escapeHtml(bookingState.specialRequests[i]) + '</span> ';
+      }
+    }
 
-    reviewContentMount.innerHTML = `
-      <div style="background: var(--bg-cream); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 20px; margin-bottom: 24px;">
-        <h4 style="font-size: 1.15rem; margin-bottom: 14px; color: var(--charcoal-900);">Guest &amp; Stay Overview</h4>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 0.92rem;">
-          <div><strong>Primary Guest:</strong> ${Validation.escapeHtml(bookingState.guestName)}</div>
-          <div><strong>Email Address:</strong> ${Validation.escapeHtml(bookingState.email)}</div>
-          <div><strong>Phone Number:</strong> ${Validation.escapeHtml(bookingState.phone)}</div>
-          <div><strong>Country/Region:</strong> ${Validation.escapeHtml(bookingState.country)}</div>
-          <div><strong>Room Category:</strong> ${Validation.escapeHtml(room.name)}</div>
-          <div><strong>Quantity:</strong> ${bookingState.numberOfRooms} Room(s)</div>
-          <div><strong>Check-In:</strong> ${Validation.formatDisplayDate(bookingState.checkIn)} (from ${bookingState.arrivalTime})</div>
-          <div><strong>Check-Out:</strong> ${Validation.formatDisplayDate(bookingState.checkOut)} (by 11:00 AM)</div>
-          <div><strong>Stay Duration:</strong> ${breakdown.nights} Night(s)</div>
-          <div><strong>Guests:</strong> ${bookingState.adults} Adults, ${bookingState.children} Children</div>
-        </div>
+    let html = '';
+    html += '<div style="background: var(--bg-cream); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 20px; margin-bottom: 24px;">';
+    html += '  <h4 style="font-size: 1.15rem; margin-bottom: 14px; color: var(--charcoal-900);">Guest &amp; Stay Overview</h4>';
+    html += '  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 0.92rem;">';
+    html += '    <div><strong>Primary Guest:</strong> ' + escapeHtml(bookingState.guestName) + '</div>';
+    html += '    <div><strong>Email Address:</strong> ' + escapeHtml(bookingState.email) + '</div>';
+    html += '    <div><strong>Phone Number:</strong> ' + escapeHtml(bookingState.phone) + '</div>';
+    html += '    <div><strong>Country/Region:</strong> ' + escapeHtml(bookingState.country) + '</div>';
+    html += '    <div><strong>Room Category:</strong> ' + escapeHtml(room.name) + '</div>';
+    html += '    <div><strong>Quantity:</strong> ' + bookingState.numberOfRooms + ' Room(s)</div>';
+    html += '    <div><strong>Check-In:</strong> ' + formatDisplayDate(bookingState.checkIn) + ' (from ' + bookingState.arrivalTime + ')</div>';
+    html += '    <div><strong>Check-Out:</strong> ' + formatDisplayDate(bookingState.checkOut) + ' (by 11:00 AM)</div>';
+    html += '    <div><strong>Stay Duration:</strong> ' + breakdown.nights + ' Night(s)</div>';
+    html += '    <div><strong>Guests:</strong> ' + bookingState.adults + ' Adults, ' + bookingState.children + ' Children</div>';
+    html += '  </div>';
+    html += '  <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-light); font-size: 0.88rem;">';
+    html += '    <div style="margin-bottom: 6px;"><strong>Special Requests:</strong> ' + requestsHtml + '</div>';
+    if (bookingState.instructions) {
+      html += '  <div><strong>Guest Notes:</strong> <em>"' + escapeHtml(bookingState.instructions) + '"</em></div>';
+    }
+    html += '  </div>';
+    html += '</div>';
 
-        <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-light); font-size: 0.88rem;">
-          <div style="margin-bottom: 6px;"><strong>Special Requests:</strong> ${requestsHtml}</div>
-          ${bookingState.instructions ? `<div><strong>Guest Notes:</strong> <em>"${Validation.escapeHtml(bookingState.instructions)}"</em></div>` : ''}
-        </div>
-      </div>
+    html += '<div style="background: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 20px;">';
+    html += '  <h4 style="font-size: 1.15rem; margin-bottom: 14px; color: var(--charcoal-900);">Transparent Financial Breakdown</h4>';
+    html += '  <table class="price-breakdown-table"><tbody>';
+    html += '    <tr><td>Room Base Subtotal (' + breakdown.numberOfRooms + ' room &times; ' + breakdown.nights + ' nights):</td><td>' + formatCurrency(breakdown.roomSubtotal) + '</td></tr>';
 
-      <div style="background: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 20px;">
-        <h4 style="font-size: 1.15rem; margin-bottom: 14px; color: var(--charcoal-900);">Transparent Financial Breakdown</h4>
-        <table class="price-breakdown-table">
-          <tbody>
-            <tr>
-              <td>Room Base Subtotal (${breakdown.numberOfRooms} room &times; ${breakdown.nights} nights):</td>
-              <td>${Validation.formatCurrency(breakdown.roomSubtotal)}</td>
-            </tr>
-            ${breakdown.discountAmount > 0 ? `
-              <tr class="discount-row">
-                <td>Special Promotional Discount (${breakdown.discountPercentage}% OFF):</td>
-                <td>-${Validation.formatCurrency(breakdown.discountAmount)}</td>
-              </tr>
-            ` : ''}
-            ${breakdown.extraGuestCharges > 0 ? `
-              <tr>
-                <td>Extra Guest Charges (${breakdown.extraGuestsCount} extra &times; $${breakdown.extraGuestRate} &times; ${breakdown.nights} nights):</td>
-                <td>+${Validation.formatCurrency(breakdown.extraGuestCharges)}</td>
-              </tr>
-            ` : ''}
-            ${breakdown.breakfastCharges > 0 ? `
-              <tr>
-                <td>Breakfast Package (${breakdown.totalGuests} guests &times; $${breakdown.breakfastPerPerson} &times; ${breakdown.nights} nights):</td>
-                <td>+${Validation.formatCurrency(breakdown.breakfastCharges)}</td>
-              </tr>
-            ` : ''}
-            <tr>
-              <td>Applicable Government Tax &amp; Tourism Surcharge (${breakdown.taxRate}%):</td>
-              <td>+${Validation.formatCurrency(breakdown.taxAmount)}</td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="summary-total-box" style="margin-top: 10px;">
-          <span class="summary-total-label">Final Payable Amount:</span>
-          <span class="summary-total-amount">${Validation.formatCurrency(breakdown.finalTotal)}</span>
-        </div>
-      </div>
-    `;
+    if (breakdown.discountAmount > 0) {
+      html += '  <tr class="discount-row"><td>Special Promotional Discount (' + breakdown.discountPercentage + '% OFF):</td><td>-' + formatCurrency(breakdown.discountAmount) + '</td></tr>';
+    }
+    if (breakdown.extraGuestCharges > 0) {
+      html += '  <tr><td>Extra Guest Charges (' + breakdown.extraGuestsCount + ' extra &times; $' + breakdown.extraGuestRate + ' &times; ' + breakdown.nights + ' nights):</td><td>+' + formatCurrency(breakdown.extraGuestCharges) + '</td></tr>';
+    }
+    if (breakdown.breakfastCharges > 0) {
+      html += '  <tr><td>Breakfast Package (' + breakdown.totalGuests + ' guests &times; $' + breakdown.breakfastPerPerson + ' &times; ' + breakdown.nights + ' nights):</td><td>+' + formatCurrency(breakdown.breakfastCharges) + '</td></tr>';
+    }
+
+    html += '    <tr><td>Applicable Government Tax &amp; Tourism Surcharge (' + breakdown.taxRate + '%):</td><td>+' + formatCurrency(breakdown.taxAmount) + '</td></tr>';
+    html += '  </tbody></table>';
+    html += '  <div class="summary-total-box" style="margin-top: 10px;">';
+    html += '    <span class="summary-total-label">Final Payable Amount:</span>';
+    html += '    <span class="summary-total-amount">' + formatCurrency(breakdown.finalTotal) + '</span>';
+    html += '  </div>';
+    html += '</div>';
+
+    reviewContentMount.innerHTML = html;
   }
 
-  // Step 4 Nav
-  step4PrevBtn.addEventListener('click', () => goToStep(3));
+  // Step 4 Navigation
+  step4PrevBtn.addEventListener('click', function () {
+    goToStep(3);
+  });
 
-  // Agreement Checkbox enable/disable
-  agreementCheckbox.addEventListener('change', (e) => {
-    bookingState.confirmedAgreement = e.target.checked;
-    if (e.target.checked) {
+  // Enable/disable confirm button based on agreement checkbox
+  agreementCheckbox.addEventListener('change', function () {
+    bookingState.confirmedAgreement = this.checked;
+    if (this.checked) {
       confirmBookingBtn.removeAttribute('disabled');
     } else {
       confirmBookingBtn.setAttribute('disabled', 'true');
     }
   });
 
-  // Final Confirmation & Submission
-  confirmBookingBtn.addEventListener('click', () => {
+  // Confirm & Save Booking
+  confirmBookingBtn.addEventListener('click', function () {
     if (!bookingState.confirmedAgreement) {
-      Validation.showToast('Please check the confirmation agreement checkbox to proceed.', 'error');
+      showToast('Please check the confirmation agreement checkbox to proceed.', 'error');
       return;
     }
 
-    // Final availability verification
-    const avail = AvailabilityEngine.checkRangeAvailability(
+    let avail = checkRangeAvailability(
       bookingState.roomId,
       bookingState.checkIn,
       bookingState.checkOut,
       bookingState.numberOfRooms
     );
-
     if (!avail.available) {
-      Validation.showToast(avail.message, 'error');
+      showToast(avail.message, 'error');
       goToStep(1);
       return;
     }
 
-    // Prevent duplicate clicks
     confirmBookingBtn.setAttribute('disabled', 'true');
-    confirmBookingBtn.innerHTML = `
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-      Processing Reservation...
-    `;
+    confirmBookingBtn.textContent = 'Processing Reservation...';
 
-    // Compute final numbers
-    const room = StorageController.getRoomById(bookingState.roomId);
-    const breakdown = PricingEngine.calculateBreakdown({
-      roomId: bookingState.roomId,
-      checkIn: bookingState.checkIn,
-      checkOut: bookingState.checkOut,
-      numberOfRooms: bookingState.numberOfRooms,
-      adults: bookingState.adults,
-      children: bookingState.children,
-      wantsBreakfast: bookingState.wantsBreakfast
-    });
+    let room = getRoomById(bookingState.roomId);
+    let breakdown = calculatePriceBreakdown(
+      bookingState.roomId,
+      bookingState.checkIn,
+      bookingState.checkOut,
+      bookingState.numberOfRooms,
+      bookingState.adults,
+      bookingState.children,
+      bookingState.wantsBreakfast
+    );
 
-    const bookingId = 'HTL-' + Math.floor(100000 + Math.random() * 900000);
+    let bookingId = 'HTL-' + Math.floor(100000 + Math.random() * 900000);
 
-    const newBooking = {
-      bookingId,
+    let newBooking = {
+      bookingId: bookingId,
       guestName: bookingState.guestName,
       email: bookingState.email,
       phone: bookingState.phone,
@@ -454,91 +452,90 @@ document.addEventListener('DOMContentLoaded', () => {
       createdAt: new Date().toISOString()
     };
 
-    // Save to LocalStorage
-    StorageController.addBooking(newBooking);
-
-    // Save last confirmation ID for confirmation.html
+    addBooking(newBooking);
     sessionStorage.setItem('hotelora_last_confirmed_id', bookingId);
 
-    // Simulate seamless booking confirmation experience
-    setTimeout(() => {
-      window.location.href = `confirmation.html?bookingId=${encodeURIComponent(bookingId)}`;
+    setTimeout(function () {
+      window.location.href = 'confirmation.html?bookingId=' + encodeURIComponent(bookingId);
     }, 700);
   });
 
-  // Step switcher helper
+  // Switch active step in the stepper UI
   function goToStep(stepNum) {
-    currentStep = stepNum;
-
-    // Update stepper circles
-    stepItems.forEach(item => {
-      const stepVal = parseInt(item.getAttribute('data-step'), 10);
+    for (let i = 0; i < stepItems.length; i++) {
+      let item = stepItems[i];
+      let stepVal = parseInt(item.getAttribute('data-step'), 10);
       item.classList.remove('active', 'completed');
       if (stepVal === stepNum) {
         item.classList.add('active');
       } else if (stepVal < stepNum) {
         item.classList.add('completed');
       }
-    });
+    }
 
-    // Show active panel
-    stepPanels.forEach(panel => {
+    for (let i = 0; i < stepPanels.length; i++) {
+      let panel = stepPanels[i];
       panel.classList.remove('active');
       if (parseInt(panel.getAttribute('data-panel'), 10) === stepNum) {
         panel.classList.add('active');
       }
-    });
+    }
 
     window.scrollTo({ top: 120, behavior: 'smooth' });
     updatePriceSummary();
   }
 
-  // Update sticky sidebar summary
+  // Update the right-hand sidebar price summary
   function updatePriceSummary() {
-    const room = StorageController.getRoomById(bookingState.roomId) || StorageController.getRooms()[0];
-    const previewThumb = document.getElementById('summary-thumb');
-    const previewName = document.getElementById('summary-room-name');
-    const previewDates = document.getElementById('summary-dates');
-    const previewNights = document.getElementById('summary-nights');
-    const previewGuests = document.getElementById('summary-guests');
-    const previewRooms = document.getElementById('summary-rooms');
+    let room = getRoomById(bookingState.roomId);
+    if (!room) {
+      room = getRooms()[0];
+    }
+    if (!room) {
+      return;
+    }
 
-    const subtotalEl = document.getElementById('sum-subtotal');
-    const discountRow = document.getElementById('sum-discount-row');
-    const discountEl = document.getElementById('sum-discount');
-    const extraGuestRow = document.getElementById('sum-extraguest-row');
-    const extraGuestEl = document.getElementById('sum-extraguest');
-    const taxEl = document.getElementById('sum-taxes');
-    const totalEl = document.getElementById('sum-total');
+    let previewThumb = document.getElementById('summary-thumb');
+    let previewName = document.getElementById('summary-room-name');
+    let previewDates = document.getElementById('summary-dates');
+    let previewNights = document.getElementById('summary-nights');
+    let previewGuests = document.getElementById('summary-guests');
+    let previewRooms = document.getElementById('summary-rooms');
 
-    if (!room) return;
+    let subtotalEl = document.getElementById('sum-subtotal');
+    let discountRow = document.getElementById('sum-discount-row');
+    let discountEl = document.getElementById('sum-discount');
+    let extraGuestRow = document.getElementById('sum-extraguest-row');
+    let extraGuestEl = document.getElementById('sum-extraguest');
+    let taxEl = document.getElementById('sum-taxes');
+    let totalEl = document.getElementById('sum-total');
 
     if (previewThumb) previewThumb.src = room.image;
     if (previewName) previewName.textContent = room.name;
 
-    const breakdown = PricingEngine.calculateBreakdown({
-      roomId: room.id,
-      checkIn: bookingState.checkIn,
-      checkOut: bookingState.checkOut,
-      numberOfRooms: bookingState.numberOfRooms,
-      adults: bookingState.adults,
-      children: bookingState.children,
-      wantsBreakfast: bookingState.wantsBreakfast
-    });
+    let breakdown = calculatePriceBreakdown(
+      room.id,
+      bookingState.checkIn,
+      bookingState.checkOut,
+      bookingState.numberOfRooms,
+      bookingState.adults,
+      bookingState.children,
+      bookingState.wantsBreakfast
+    );
 
     if (previewDates) {
-      previewDates.textContent = `${Validation.formatDisplayDate(bookingState.checkIn)} - ${Validation.formatDisplayDate(bookingState.checkOut)}`;
+      previewDates.textContent = formatDisplayDate(bookingState.checkIn) + ' - ' + formatDisplayDate(bookingState.checkOut);
     }
-    if (previewNights) previewNights.textContent = `${breakdown.nights} Night(s)`;
-    if (previewGuests) previewGuests.textContent = `${bookingState.adults} Adults, ${bookingState.children} Children`;
-    if (previewRooms) previewRooms.textContent = `${bookingState.numberOfRooms} Room(s)`;
+    if (previewNights) previewNights.textContent = breakdown.nights + ' Night(s)';
+    if (previewGuests) previewGuests.textContent = bookingState.adults + ' Adults, ' + bookingState.children + ' Children';
+    if (previewRooms) previewRooms.textContent = bookingState.numberOfRooms + ' Room(s)';
 
-    if (subtotalEl) subtotalEl.textContent = Validation.formatCurrency(breakdown.roomSubtotal);
+    if (subtotalEl) subtotalEl.textContent = formatCurrency(breakdown.roomSubtotal);
 
     if (discountRow && discountEl) {
       if (breakdown.discountAmount > 0) {
         discountRow.style.display = 'table-row';
-        discountEl.textContent = `-${Validation.formatCurrency(breakdown.discountAmount)} (${breakdown.discountPercentage}%)`;
+        discountEl.textContent = '-' + formatCurrency(breakdown.discountAmount) + ' (' + breakdown.discountPercentage + '%)';
       } else {
         discountRow.style.display = 'none';
       }
@@ -547,18 +544,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (extraGuestRow && extraGuestEl) {
       if (breakdown.extraGuestCharges > 0) {
         extraGuestRow.style.display = 'table-row';
-        extraGuestEl.textContent = `+${Validation.formatCurrency(breakdown.extraGuestCharges)}`;
+        extraGuestEl.textContent = '+' + formatCurrency(breakdown.extraGuestCharges);
       } else {
         extraGuestRow.style.display = 'none';
       }
     }
 
-    if (taxEl) taxEl.textContent = `+${Validation.formatCurrency(breakdown.taxAmount)}`;
-    if (totalEl) totalEl.textContent = Validation.formatCurrency(breakdown.finalTotal);
+    if (taxEl) taxEl.textContent = '+' + formatCurrency(breakdown.taxAmount);
+    if (totalEl) totalEl.textContent = formatCurrency(breakdown.finalTotal);
   }
 
-  // Initial state setup
+  // Run initial summary on page load
   updatePriceSummary();
-  // If roomId was provided in URL and dates are present, step 1 is pre-populated
 });
-
